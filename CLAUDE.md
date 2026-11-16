@@ -52,7 +52,7 @@ User-facing docs: [README.md](README.md) and [DEPLOYMENT.md](DEPLOYMENT.md).
 
 | Command                                                                | Use                                                                            |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `pnpm install`                                                         | Install (pnpm 11, Node 22+)                                                    |
+| `pnpm install`                                                         | Install (pnpm 11, Node 26+)                                                    |
 | `pnpm dev` / `pnpm dev:mobile`                                         | Web :5173 + server :8787 (mobile mode serves HTTPS on the LAN)                 |
 | `pnpm verify`                                                          | Lint, typecheck, tests and builds: run before calling work done (CI runs this) |
 | `pnpm test` · `pnpm --filter @teleprompter/<web\|server\|shared> test` | Tests (Vitest)                                                                 |

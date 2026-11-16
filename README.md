@@ -19,7 +19,7 @@ stays at eye level, and the words you have already said fade out.
 <br />
 
 [![CI](https://github.com/rimorin/tk_teleprompter/actions/workflows/ci.yml/badge.svg)](https://github.com/rimorin/tk_teleprompter/actions/workflows/ci.yml)
-![Node 22+](https://img.shields.io/badge/node-22%2B-3c873a)
+![Node 26+](https://img.shields.io/badge/node-26%2B-3c873a)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 [Why](#why-this-exists) · [How it works](#how-it-works) · [Features](#features) ·
@@ -271,7 +271,7 @@ flowchart LR
 
 ## Quick start
 
-**You need:** Node.js 22 or newer, [pnpm](https://pnpm.io) 11, and a
+**You need:** Node.js 26 or newer, [pnpm](https://pnpm.io) 11, and a
 [Deepgram](https://deepgram.com) or [AssemblyAI](https://www.assemblyai.com) API key (or both)
 for voice following.
 

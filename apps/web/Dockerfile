@@ -2,7 +2,7 @@
 # Frontend: static SPA served by Caddy, which also proxies /ws and /health to the backend.
 # Build context: repository root. Runtime configuration: see apps/web/Caddyfile.
 
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 ENV CI=true
 # Latest corepack: older bundled versions can reject newer pnpm release signing keys.
 RUN npm install -g corepack@latest && corepack enable

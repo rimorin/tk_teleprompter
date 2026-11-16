@@ -2,7 +2,7 @@
 # Backend: Fastify WebSocket relay to the speech provider. Build context: repository root.
 # Runtime configuration: see apps/server/.env.example.
 
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 ENV CI=true
 # Latest corepack: older bundled versions can reject newer pnpm release signing keys.
 RUN npm install -g corepack@latest && corepack enable
@@ -18,7 +18,7 @@ COPY apps/server apps/server
 RUN pnpm --filter @teleprompter/server build
 
 # Runtime: the bundle is self-contained, so no node_modules are shipped.
-FROM node:22-alpine
+FROM node:26-alpine
 ENV NODE_ENV=production \
     HOST=:: \
     PORT=8080

@@ -12,16 +12,16 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@fastify/websocket": "^11.3.1",
+    "@fastify/websocket": "^11.3.7",
     "@teleprompter/shared": "workspace:*",
-    "dotenv": "^18.0.3",
-    "fastify": "^5.12.5",
-    "ws": "^8.21.3",
-    "zod": "^4.6.5"
+    "dotenv": "^18.0.10",
+    "fastify": "^5.12.8",
+    "ws": "^8.23.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^22.20.4",
-    "@types/ws": "^8.18.1",
+    "@types/node": "^26.6.6",
+    "@types/ws": "^8.18.2",
     "esbuild": "^0.28.2",
     "tsx": "^4.23.15"
   }
