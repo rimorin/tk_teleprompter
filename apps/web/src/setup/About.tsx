@@ -225,7 +225,7 @@ const TIPS: Array<{ icon: ReactNode; title: string; text: string }> = [
   {
     icon: <MousePointerClick size={16} aria-hidden />,
     title: 'Lost your place?',
-    text: 'Tap any word, or use Previous and Next, and the script goes there.',
+    text: 'Use Previous and Next, or pause and tap any word, and the script goes there.',
   },
   {
     icon: <ListChecks size={16} aria-hidden />,
@@ -240,7 +240,7 @@ const TIPS: Array<{ icon: ReactNode; title: string; text: string }> = [
   {
     icon: <Zap size={16} aria-hidden />,
     title: 'Want it quicker?',
-    text: 'If Settings offers “Fastest”, it confirms your words about a second sooner.',
+    text: 'Choose “Fastest” in Settings: it confirms your words without waiting for a pause.',
   },
 ];
 
@@ -345,7 +345,7 @@ export function About() {
           <ul>
             <li>It listens as you speak and keeps your line at eye level. No scrolling.</li>
             <li>Look up, pause or tell a story. When you look back down, your place is waiting.</li>
-            <li>Went somewhere else? Tap any word, and the script goes there.</li>
+            <li>Went somewhere else? It finds you, or pause and tap any word.</li>
           </ul>
         </div>
       </div>

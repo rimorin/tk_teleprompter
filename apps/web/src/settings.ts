@@ -43,11 +43,17 @@ export const DEFAULT_SETTINGS: PresenterSettings = {
 };
 
 /**
- * First-run defaults sized to the device: phones read at arm's length on a narrow screen with the
- * camera at the top, so text is smaller and the reading line sits higher (closer to the lens).
+ * First-run defaults sized to the device: phones read at arm's length on a small screen with the
+ * camera at the top, so text is smaller and the reading line sits higher (closer to the lens). A
+ * phone held sideways is still a phone: judged by its shorter side.
  */
-export function defaultSettingsFor(viewportWidth: number): PresenterSettings {
-  if (viewportWidth < 600) return { ...DEFAULT_SETTINGS, fontSizePx: 30, readingZone: 0.25 };
+export function defaultSettingsFor(
+  viewportWidth: number,
+  viewportHeight: number,
+): PresenterSettings {
+  if (Math.min(viewportWidth, viewportHeight) < 600) {
+    return { ...DEFAULT_SETTINGS, fontSizePx: 30, readingZone: 0.25 };
+  }
   if (viewportWidth < 1024) return { ...DEFAULT_SETTINGS, fontSizePx: 38, readingZone: 0.3 };
   return DEFAULT_SETTINGS;
 }
@@ -89,7 +95,7 @@ export function sanitizeSettings(
 export function loadSettings(): PresenterSettings {
   return sanitizeSettings(
     loadJson<Partial<PresenterSettings>>(STORAGE_KEY),
-    defaultSettingsFor(window.innerWidth),
+    defaultSettingsFor(window.innerWidth, window.innerHeight),
   );
 }
 

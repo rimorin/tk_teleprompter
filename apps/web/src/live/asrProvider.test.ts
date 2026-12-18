@@ -3,12 +3,12 @@ import { resolveProvider, type OfferedProvider } from './asrProvider';
 
 const offered: OfferedProvider[] = [
   { name: 'deepgram', encodings: ['linear16', 'opus'] },
-  { name: 'assemblyai', encodings: ['linear16'] },
+  { name: 'deepgram-flux', encodings: ['linear16'] },
 ];
 
 describe('resolveProvider', () => {
   it('uses the saved choice when the server offers it', () => {
-    expect(resolveProvider(offered, 'assemblyai')).toBe(offered[1]);
+    expect(resolveProvider(offered, 'deepgram-flux')).toBe(offered[1]);
   });
 
   it("falls back to the server's default when the saved choice is gone or unset", () => {
@@ -17,6 +17,6 @@ describe('resolveProvider', () => {
   });
 
   it('chooses nothing for servers that offer no choice', () => {
-    expect(resolveProvider(undefined, 'assemblyai')).toBeUndefined();
+    expect(resolveProvider(undefined, 'deepgram-flux')).toBeUndefined();
   });
 });

@@ -6,12 +6,12 @@ const LABELS: Record<TrackingStatus, string> = {
   idle: 'Mic off',
   tracking: 'Following',
   paused: 'Paused',
-  uncertain: 'Lost place',
+  uncertain: 'Waiting for script',
   disconnected: 'Disconnected',
 };
 
 const HINTS: Partial<Record<TrackingStatus, string>> = {
-  uncertain: 'Keep reading, or tap where you are.',
+  uncertain: 'Back on script, it finds you. Or tap where you are.',
   paused: 'Paused. Resume, or move through the script yourself.',
   disconnected: 'Connection lost. The buttons still work.',
 };

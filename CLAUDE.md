@@ -44,7 +44,7 @@ Define what success looks like, then iterate until it's checked.
 ## This project
 
 A voice-following teleprompter: the browser streams microphone audio through a Fastify relay
-to a speech provider (Deepgram or AssemblyAI), and a pure matcher in the browser keeps the
+to a speech provider (Deepgram Nova-3 or Flux), and a pure matcher in the browser keeps the
 speaker's place in their script.
 User-facing docs: [README.md](README.md) and [DEPLOYMENT.md](DEPLOYMENT.md).
 
@@ -64,7 +64,7 @@ User-facing docs: [README.md](README.md) and [DEPLOYMENT.md](DEPLOYMENT.md).
   simulator. Used by both apps.
 - `apps/web`: React + Vite front end (setup, presenter, AudioWorklet capture, WebSocket client)
   and its Caddy image.
-- `apps/server`: Fastify WebSocket relay, Deepgram and AssemblyAI adapters, access control and
+- `apps/server`: Fastify WebSocket relay, Deepgram adapters (Nova-3 and Flux), access control and
   limits.
 - `deploy/`: optional platform-specific configs. Everything else stays platform-agnostic.
 

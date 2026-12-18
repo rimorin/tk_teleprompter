@@ -64,7 +64,8 @@ type ScriptDisplayProps = {
   jump: [from: number, to: number] | null;
   /** Outline bullets: when the next token is in one, the whole bullet is highlighted. */
   bullets: readonly OutlineBullet[];
-  onReposition: (tokenId: number) => void;
+  /** Absent while taps should not move the place. */
+  onReposition?: (tokenId: number) => void;
 };
 
 /** Moves farther than this many lines snap instead of gliding (e.g. a tap far away). */
@@ -162,7 +163,7 @@ export function ScriptDisplay({
   );
 
   function handleClick(e: MouseEvent<HTMLDivElement>) {
-    if (window.getSelection()?.toString()) return;
+    if (!onReposition || window.getSelection()?.toString()) return;
     const target = e.target as HTMLElement;
     const tokenEl = target.closest<HTMLElement>('[data-tid]');
     if (tokenEl) return onReposition(Number(tokenEl.dataset.tid));
@@ -171,7 +172,12 @@ export function ScriptDisplay({
   }
 
   return (
-    <div ref={containerRef} className="script" onClick={handleClick}>
+    <div
+      ref={containerRef}
+      className="script"
+      data-tappable={onReposition ? '' : undefined}
+      onClick={handleClick}
+    >
       <div
         ref={markerRef}
         className="focus-marker"

@@ -33,7 +33,7 @@ export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
             <X size={18} aria-hidden />
           </button>
         </div>
-        <p className="muted small">Tap any word or paragraph to jump there.</p>
+        <p className="muted small">Pause, then tap any word or paragraph to jump there.</p>
         <dl className="shortcuts">
           {SHORTCUTS.map(([keys, action]) => (
             <div key={action} className="shortcut">

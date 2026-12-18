@@ -35,7 +35,7 @@ import {
   Square,
   X,
 } from 'lucide-react';
-import { SETTINGS_LIMITS, type PresenterSettings } from '../settings';
+import { SETTINGS_LIMITS, type PresenterSettings, type ThemeName } from '../settings';
 import { Sheet } from '../ui/Sheet';
 import { Kbd, Switch } from '../ui/controls';
 import { AccessCodeDialog } from '../live/AccessCodeDialog';
@@ -63,11 +63,11 @@ import { loadJson, saveJson } from '../storage';
 import { ScriptDisplay } from './ScriptDisplay';
 import { SessionTimer } from './SessionTimer';
 import { StatusPill, type Source } from './StatusPill';
-import { useResolvedTheme } from '../theme';
 
 type Props = {
   script: ParsedScript;
   settings: PresenterSettings;
+  theme: ThemeName;
   onSettingsChange: (settings: PresenterSettings) => void;
   tracking: TrackingState;
   setTracking: Dispatch<SetStateAction<TrackingState>>;
@@ -127,6 +127,8 @@ function Toast({
 }
 
 const HINT_KEY = 'teleprompter.micHintSeen.v1';
+/** While following, Stop needs a hold, so a stray thumb tap mid-talk can't end it. */
+const STOP_HOLD_MS = 600;
 
 /** First-use tip pointing at the microphone, shown until the mic is used or it is closed. */
 function MicHint({ voiceReady, onDismiss }: { voiceReady: boolean; onDismiss: () => void }) {
@@ -203,6 +205,7 @@ function JumpChip({
 export function PresenterView({
   script,
   settings,
+  theme,
   onSettingsChange,
   tracking,
   setTracking,
@@ -216,7 +219,6 @@ export function PresenterView({
   const ctx = useMemo(() => createMatchContext(script), [script]);
   const bullets = useMemo(() => ctx.outlines.flatMap((r) => r.outline.bullets), [ctx]);
   const secs = useMemo(() => sections(script, bullets), [script, bullets]);
-  const theme = useResolvedTheme(settings.theme);
   const [source, setSource] = useState<Source>('none');
   const [scenario, setScenario] = useState<SimScenario>('clean');
   /** Each simulation run gets a new seed so repeated runs differ, while staying reproducible. */
@@ -305,6 +307,11 @@ export function PresenterView({
     };
   }, [micOn, getLevel]);
   const showHint = !hintSeen && source === 'none' && server.status !== 'checking';
+  const holdRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Set when a hold stopped: the release's click on the idle button must not restart it. */
+  const heldRef = useRef(false);
+  const [holding, setHolding] = useState(false);
+  const [holdHint, setHoldHint] = useState(false);
   const toggleMic = () => {
     if (micOn) {
       void live.stop();
@@ -318,6 +325,31 @@ export function PresenterView({
   };
 
   const active = source !== 'none';
+  const stopActive = () => (source === 'simulation' ? stopSimulation() : void live.stop());
+  const startHold = () => {
+    heldRef.current = false;
+    if (!active) return;
+    setHolding(true);
+    holdRef.current = setTimeout(() => {
+      holdRef.current = null;
+      heldRef.current = true;
+      setHolding(false);
+      stopActive();
+    }, STOP_HOLD_MS);
+  };
+  const endHold = () => {
+    if (!holdRef.current) return;
+    clearTimeout(holdRef.current);
+    holdRef.current = null;
+    setHolding(false);
+    setHoldHint(true);
+  };
+  useEffect(() => () => clearTimeout(holdRef.current ?? undefined), []);
+  useEffect(() => {
+    if (!holdHint) return;
+    const id = setTimeout(() => setHoldHint(false), 2500);
+    return () => clearTimeout(id);
+  }, [holdHint]);
   const togglePause = () => {
     if (!active) return;
     setTracking((s) => (s.status === 'paused' ? startTracking(s) : pauseTracking(s)));
@@ -383,6 +415,9 @@ export function PresenterView({
   const reconnecting = micOn && live.phase === 'reconnecting';
   const paused = tracking.status === 'paused';
   const timerRunning = active && !connecting && !paused && tracking.status !== 'idle';
+  // A stray touch mustn't move the place mid-talk (it never moves back on its own), so tapping a
+  // word works only when the speaker needs it: mic off, paused, or the app waiting for them.
+  const tapToJump = !active || tracking.status !== 'tracking';
   const jumpTarget =
     active &&
     tracking.jumpSuggestion !== null &&
@@ -464,7 +499,7 @@ export function PresenterView({
               nextTokenId={finished ? null : focus}
               bullets={bullets}
               jump={jumpTarget === null ? null : [jumpSnippetStart(script, jumpTarget), jumpTarget]}
-              onReposition={goTo}
+              onReposition={tapToJump ? goTo : undefined}
             />
             <div className="end-mark" data-finished={finished || undefined}>
               End of script
@@ -478,6 +513,9 @@ export function PresenterView({
         {showHint && <MicHint voiceReady={server.status === 'ready'} onDismiss={dismissHint} />}
         {jumpTarget !== null && (
           <JumpChip script={script} tokenId={jumpTarget} onJump={() => goTo(jumpTarget + 1)} />
+        )}
+        {holdHint && (
+          <Toast message="Hold the button to stop." onDismiss={() => setHoldHint(false)} />
         )}
         {live.error && <Toast error message={live.error} onDismiss={live.clearError} />}
         {notice && <Toast message={notice} onDismiss={onDismissNotice} />}
@@ -509,38 +547,49 @@ export function PresenterView({
             {paused ? 'Resume' : 'Pause'}
           </span>
         </button>
-        {source === 'simulation' ? (
-          <button
-            type="button"
-            className="mic-btn"
-            data-live
-            onClick={stopSimulation}
-            aria-label="Stop simulation"
-            title="Stop simulation"
-          >
+        <button
+          ref={micBtnRef}
+          type="button"
+          className="mic-btn"
+          data-live={active || undefined}
+          data-connecting={connecting || undefined}
+          data-holding={holding || undefined}
+          onPointerDown={startHold}
+          onPointerUp={endHold}
+          onPointerLeave={endHold}
+          onPointerCancel={endHold}
+          // Android opens a menu on a long press, which would cancel the hold.
+          onContextMenu={(e) => active && e.preventDefault()}
+          // Keyboard presses (detail 0) are deliberate: they stop at once and are never swallowed.
+          onClick={(e) => {
+            const releaseOfHold = heldRef.current && e.detail > 0;
+            heldRef.current = false;
+            if (releaseOfHold) return;
+            if (!active) toggleMic();
+            else if (e.detail === 0) stopActive();
+          }}
+          disabled={live.phase === 'stopping'}
+          aria-pressed={micOn}
+          aria-label={
+            source === 'simulation'
+              ? 'Hold to stop simulation'
+              : micOn
+                ? 'Hold to stop microphone'
+                : 'Start microphone'
+          }
+          title={
+            active
+              ? 'Hold to stop'
+              : 'Follow your voice (M). Your voice is sent to the speech service only while on.'
+          }
+        >
+          {micOn && <span className="mic-ring" aria-hidden />}
+          {active ? (
             <Square size={22} aria-hidden fill="currentColor" />
-          </button>
-        ) : (
-          <button
-            ref={micBtnRef}
-            type="button"
-            className="mic-btn"
-            data-live={micOn || undefined}
-            data-connecting={connecting || undefined}
-            onClick={toggleMic}
-            disabled={live.phase === 'stopping'}
-            aria-pressed={micOn}
-            aria-label={micOn ? 'Stop microphone' : 'Start microphone'}
-            title="Follow your voice (M). Your voice is sent to the speech service only while on."
-          >
-            <span className="mic-ring" aria-hidden />
-            {micOn ? (
-              <Square size={22} aria-hidden fill="currentColor" />
-            ) : (
-              <Mic size={26} aria-hidden />
-            )}
-          </button>
-        )}
+          ) : (
+            <Mic size={26} aria-hidden />
+          )}
+        </button>
         <button
           type="button"
           className="dock-btn"

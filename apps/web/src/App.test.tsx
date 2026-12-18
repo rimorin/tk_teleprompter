@@ -261,9 +261,22 @@ describe('App (manual mode)', () => {
       expect(app.dataset.theme).toBe('daylight');
       await user.click(screen.getByRole('button', { name: 'Theme' }));
       const sheet = screen.getByRole('dialog', { name: 'Theme' });
-      expect(within(sheet).getByRole('radio', { name: 'System' })).toBeChecked();
-      await user.click(within(sheet).getByRole('radio', { name: 'Cosmic Night' }));
-      expect(app.dataset.theme).toBe('cosmic');
+      expect(within(sheet).getByRole('radio', { name: 'Auto' })).toBeChecked();
+      // The presenter stays dark on Auto, even on a light device.
+      await user.click(screen.getByRole('button', { name: 'Close' }));
+      await user.click(screen.getByRole('button', { name: /try the sample/i }));
+      await user.click(screen.getByRole('button', { name: /start presenting/i }));
+      expect((document.querySelector('.presenter') as HTMLElement).dataset.theme).toBe('graphite');
+      // The page root too, which colours the browser bars and overscroll.
+      expect(document.documentElement.dataset.theme).toBe('graphite');
+      await user.click(screen.getByRole('button', { name: 'Back to setup' }));
+      await user.click(screen.getByRole('button', { name: 'Theme' }));
+      await user.click(
+        within(screen.getByRole('dialog', { name: 'Theme' })).getByRole('radio', {
+          name: 'Cosmic Night',
+        }),
+      );
+      expect((document.querySelector('.app') as HTMLElement).dataset.theme).toBe('cosmic');
       expect(JSON.parse(window.localStorage.getItem('teleprompter.settings.v1')!)).toMatchObject({
         theme: 'cosmic',
       });
@@ -381,7 +394,7 @@ describe('App (simulated tracking)', () => {
       '4',
     );
     expect(screen.queryByRole('button', { name: /jump to/i })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Stop simulation' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hold to stop simulation' }));
   });
 
   it('asks before leaving while following, and keeps presenting on cancel', () => {
@@ -420,8 +433,58 @@ describe('App (simulated tracking)', () => {
     expect(document.querySelectorAll('.tok.spoken').length).toBe(frozen);
     expect(screen.getByRole('status')).toHaveTextContent(/paused/i);
     fireEvent.click(screen.getByRole('button', { name: 'Resume following' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Stop simulation' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hold to stop simulation' }));
     expect(screen.getByRole('status')).toHaveTextContent(/mic off/i);
+  });
+
+  it('guards the talk from stray touches: Stop needs a hold, and taps move the place only when paused', async () => {
+    presentSample();
+    startSimulation();
+    await act(async () => {
+      vi.advanceTimersByTime(4_000);
+    });
+    const nextWord = () => document.querySelector('.tok.next')!.textContent;
+    const stop = screen.getByRole('button', { name: 'Hold to stop simulation' });
+
+    // A tap on Stop keeps following and says how to stop.
+    fireEvent.pointerDown(stop);
+    fireEvent.pointerUp(stop);
+    expect(screen.getByText('Hold the button to stop.')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/following/i);
+
+    // While following, a tap on a later word is ignored.
+    const before = nextWord();
+    const later = [...document.querySelectorAll<HTMLElement>('.tok')].at(-5)!;
+    fireEvent.click(later);
+    expect(nextWord()).toBe(before);
+
+    // Paused, the same tap moves the place.
+    fireEvent.click(screen.getByRole('button', { name: 'Pause following' }));
+    fireEvent.click(later);
+    expect(document.querySelector('.tok.next')).toBe(later);
+
+    // Holding Stop ends it, and the release does not start the microphone.
+    fireEvent.pointerDown(stop);
+    await act(async () => {
+      vi.advanceTimersByTime(600);
+    });
+    fireEvent.pointerUp(stop);
+    fireEvent.click(stop, { detail: 1 });
+    expect(screen.getByRole('status')).toHaveTextContent(/mic off/i);
+    expect(screen.getByRole('button', { name: 'Start microphone' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    // A hold whose release never clicks (the button was busy) doesn't swallow a later key press.
+    startSimulation();
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Hold to stop simulation' }));
+    await act(async () => {
+      vi.advanceTimersByTime(600);
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Start microphone' }));
+    expect(screen.getByRole('button', { name: 'Hold to stop microphone' })).toBeInTheDocument();
   });
 });
 
@@ -478,7 +541,7 @@ describe('App (speech service)', () => {
                 configured: true,
                 providers: [
                   { name: 'deepgram', encodings: ['linear16', 'opus'] },
-                  { name: 'assemblyai', encodings: ['linear16'] },
+                  { name: 'deepgram-flux', encodings: ['linear16'] },
                 ],
               },
               access: { codeRequired: false },
@@ -500,7 +563,7 @@ describe('App (speech service)', () => {
     expect(within(picker).getByRole('radio', { name: /standard/i })).toBeChecked();
     await user.click(within(picker).getByRole('radio', { name: /fastest/i }));
     expect(JSON.parse(window.localStorage.getItem('teleprompter.asrProvider.v1')!)).toBe(
-      'assemblyai',
+      'deepgram-flux',
     );
   });
 

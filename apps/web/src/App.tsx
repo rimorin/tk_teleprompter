@@ -17,7 +17,10 @@ export function App() {
   const [trackedSource, setTrackedSource] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const script = useMemo(() => parseScript(text), [text]);
-  const theme = useResolvedTheme(settings.theme);
+  // Auto stays dark while presenting: a bright screen on a dark stage lights up the speaker's face.
+  const theme = useResolvedTheme(
+    view === 'presenter' && settings.theme === 'system' ? 'graphite' : settings.theme,
+  );
 
   useEffect(() => {
     const timer = setTimeout(() => saveJson(SCRIPT_KEY, text), 400);
@@ -50,6 +53,7 @@ export function App() {
       <PresenterView
         script={script}
         settings={settings}
+        theme={theme}
         onSettingsChange={setSettings}
         tracking={tracking}
         setTracking={setTracking}

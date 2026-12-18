@@ -26,7 +26,7 @@ vi.mock('../net/health', () => ({
       configured: true,
       providers: [
         { name: 'deepgram', encodings: ['linear16', 'opus'] },
-        { name: 'assemblyai', encodings: ['linear16'] },
+        { name: 'deepgram-flux', encodings: ['linear16'] },
       ],
     },
     access: { codeRequired: false },
@@ -193,11 +193,11 @@ describe('useLiveSession reconnect', () => {
   });
 
   it('uses the speech provider chosen on this device, in a format it accepts', async () => {
-    saveProviderChoice('assemblyai');
+    saveProviderChoice('deepgram-flux');
     const { hook } = setup();
     await startListening(hook);
     expect(vi.mocked(pickAudioFormat)).toHaveBeenLastCalledWith(['linear16']);
-    expect(JSON.parse(lastSocket().sent[0] as string).provider).toBe('assemblyai');
+    expect(JSON.parse(lastSocket().sent[0] as string).provider).toBe('deepgram-flux');
     window.localStorage.clear();
   });
 

@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { THEMES, type Theme, type ThemeName } from '../settings';
 
-const OPTIONS: Array<{ id: Theme; name: string }> = [{ id: 'system', name: 'System' }, ...THEMES];
+const OPTIONS: Array<{ id: Theme; name: string }> = [{ id: 'system', name: 'Auto' }, ...THEMES];
 
 /** A miniature page drawn with the theme's own colours (its tokens apply under data-theme). */
 function Preview({ id }: { id: ThemeName }) {

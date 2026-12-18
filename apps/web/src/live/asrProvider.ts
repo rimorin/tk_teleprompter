@@ -5,15 +5,15 @@ const KEY = 'teleprompter.asrProvider.v1';
 
 /** Presenters choose by what a service is better at; the vendor is small print. */
 const DESCRIPTIONS: Record<string, { label: string; detail: string; vendor: string }> = {
-  assemblyai: {
+  'deepgram-flux': {
     label: 'Fastest',
-    detail: 'Words are confirmed about a second sooner. Uses more data on older browsers.',
-    vendor: 'AssemblyAI',
+    detail: 'Confirms each word as you go, without waiting for a pause.',
+    vendor: 'Deepgram Flux',
   },
   deepgram: {
     label: 'Standard',
-    detail: 'Uses less data on older browsers; the same on current Safari and Chrome.',
-    vendor: 'Deepgram',
+    detail: 'Confirms words at each short pause.',
+    vendor: 'Deepgram Nova-3',
   },
 };
 

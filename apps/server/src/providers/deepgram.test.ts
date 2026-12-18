@@ -1,8 +1,8 @@
 import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
 import { WebSocketServer } from 'ws';
-import type { ProviderErrorDetail } from './AsrProvider';
-import { DeepgramProvider } from './deepgram';
+import type { ProviderErrorDetail, ProviderTranscript } from './AsrProvider';
+import { DeepgramFluxProvider, DeepgramProvider } from './deepgram';
 
 const PCM = { encoding: 'linear16', sampleRate: 16000, channels: 1, language: 'en' } as const;
 
@@ -190,5 +190,97 @@ describe('DeepgramProvider', () => {
     await new Promise((r) => setTimeout(r, 100));
     expect(frames).toEqual([320]);
     stream.close();
+  });
+});
+
+describe('DeepgramFluxProvider', () => {
+  const flux = (url: string, keepAliveMs?: number) =>
+    new DeepgramFluxProvider({ apiKey: 'k', url, model: 'flux-general-en-v1.5', keepAliveMs });
+
+  it('builds the v2 listen URL with only the parameters Flux takes', () => {
+    const packets = new URL(
+      flux('wss://api.deepgram.com/v2/listen').buildUrl({
+        encoding: 'opus_packets',
+        sampleRate: 16000,
+        channels: 1,
+        language: 'en',
+      }),
+    );
+    expect(Object.fromEntries(packets.searchParams)).toEqual({
+      model: 'flux-general-en-v1.5',
+      encoding: 'opus',
+      sample_rate: '16000',
+      mip_opt_out: 'true',
+    });
+    const webm = new URL(
+      flux('wss://api.deepgram.com/v2/listen').buildUrl({
+        encoding: 'opus',
+        container: 'webm',
+        language: 'en',
+      }),
+    );
+    expect(webm.searchParams.has('encoding')).toBe(false);
+  });
+
+  it('forwards stable words as final, never sends KeepAlive, and ends the turn on finish', async () => {
+    wss = new WebSocketServer({ port: 0, host: '127.0.0.1' });
+    await new Promise((r) => wss!.once('listening', r));
+    const received: string[] = [];
+    wss.on('connection', (ws) => {
+      ws.send(
+        JSON.stringify({
+          type: 'TurnInfo',
+          event: 'Update',
+          turn_index: 0,
+          words: ['good', 'morning', 'every'].map((word) => ({ word, confidence: 0.9 })),
+        }),
+      );
+      ws.on('message', (d, bin) => {
+        if (bin) return;
+        received.push(JSON.parse(d.toString()).type);
+        if (received.at(-1) === 'CloseStream') ws.close();
+      });
+    });
+    const transcripts: ProviderTranscript[] = [];
+    let closedExpected: boolean | null = null;
+    const stream = flux(`ws://127.0.0.1:${(wss.address() as AddressInfo).port}/v2/listen`, 100).connect(
+      PCM,
+      {
+        onOpen: () => {},
+        onTranscript: (t) => transcripts.push(t),
+        onError: () => {},
+        onClose: (expected) => (closedExpected = expected),
+      },
+    );
+    await new Promise((r) => setTimeout(r, 400));
+    expect(transcripts.map((t) => `${t.kind}:${t.text}`)).toEqual([
+      'final:good',
+      'interim:morning every',
+    ]);
+    stream.finish();
+    for (let i = 0; i < 50 && closedExpected === null; i++) await new Promise((r) => setTimeout(r, 10));
+    expect(received).toEqual(['ForceEndTurn', 'CloseStream']);
+    expect(closedExpected).toBe(true);
+  });
+
+  it('reports the fatal Error message Flux sends before closing without a code', async () => {
+    wss = new WebSocketServer({ port: 0, host: '127.0.0.1' });
+    await new Promise((r) => wss!.once('listening', r));
+    wss.on('connection', (ws) => {
+      ws.send(JSON.stringify({ type: 'Error', code: 'BAD', description: 'why' }));
+      ws.close();
+    });
+    const { code, detail } = await new Promise<{ code: string; detail?: ProviderErrorDetail }>(
+      (resolve) =>
+        flux(`ws://127.0.0.1:${(wss!.address() as AddressInfo).port}/v2/listen`).connect(PCM, {
+          onOpen: () => {},
+          onTranscript: () => {},
+          onError: (code, detail) => resolve({ code, detail }),
+          onClose: () => {},
+        }),
+    );
+    // Not retried: a refused request would be refused again.
+    expect(code).toBe('asr_error');
+    expect(detail).toMatchObject({ closeCode: 1005, dgError: 'BAD', reason: 'why' });
   });
 });

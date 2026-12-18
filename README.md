@@ -143,7 +143,7 @@ Choose a text size and theme you like. Tap the microphone.
 
 ### 3 · Just talk
 
-The script follows you. Tap any word to jump there yourself.
+The script follows you. To jump somewhere yourself, pause and tap any word.
 
 </td>
 </tr>
@@ -187,7 +187,8 @@ The script follows you. Tap any word to jump there yourself.
 **Made for the stage**
 
 - Large text. Change the size, line spacing, column width and font.
-- Five themes (Graphite, Cosmic Night, Ember, Aurora and Daylight), or match your device.
+- Five themes (Graphite, Cosmic Night, Ember, Aurora and Daylight), or Auto: matches your device,
+  but stays dark while you present so the screen never lights up a dark stage.
 - Mirrored text for teleprompter glass.
 - Move the reading line. By default it sits near the top, close to your camera.
 - Smooth scrolling that ignores tiny moves and respects "reduce motion".
@@ -197,9 +198,10 @@ The script follows you. Tap any word to jump there yourself.
 
 **Hands-free, with manual control**
 
-- Follows your voice, with a clear status: _Listening_, _Lost place_, _Paused_.
+- Follows your voice, with a clear status: _Listening_, _Waiting for script_, _Paused_.
 - A talk timer that starts when you start speaking.
-- Tap any word or paragraph to jump there.
+- Tap any word or paragraph to jump there: while paused, with the mic off, or while it waits for
+  you. While it follows you, stray touches are ignored, and Stop needs a short hold.
 - Previous and next buttons that step by paragraph, or by point in an outline.
 - A ring around the mic that moves with your voice, so you can see it hears you.
 - Keyboard shortcuts, and support for presenter clickers (Page Up / Page Down).
@@ -217,9 +219,8 @@ The script follows you. Tap any word to jump there yourself.
 - Add it to your home screen like an app.
 - Light on mobile data: it sends compressed audio, about 16 kbit/s on current Safari and Chrome,
   and keeps up even on a weak signal.
-- Two speech services, when the server has keys for both: **Fastest** (AssemblyAI) confirms words
-  about a second sooner than **Standard** (Deepgram), which uses less data on older browsers (on
-  current Safari and Chrome both use about 16 kbit/s). Choose in Settings.
+- Two speech models: **Fastest** (Deepgram Flux) confirms each word without waiting for you to
+  pause; **Standard** (Deepgram Nova-3) confirms words at each short pause. Choose in Settings.
 
 </td>
 <td width="50%" valign="top">
@@ -252,7 +253,7 @@ flowchart LR
         script["Your script<br/>stays here"] --> place["Finds your place"]
     end
     relay["App server<br/>stores nothing"]
-    dg["Speech service<br/>Deepgram or AssemblyAI"]
+    dg["Speech service<br/>Deepgram"]
 
     mic -- "audio, only while<br/>the mic is on" --> relay --> dg
     dg -- "words heard" --> relay -- "words heard" --> place
@@ -261,19 +262,17 @@ flowchart LR
 - **Your script never leaves your browser.** It is saved on your device only. `.docx` files are
   read on your device too.
 - **Audio is sent only while the microphone is on.** It goes through the app server to the speech
-  service, [Deepgram](https://deepgram.com) or [AssemblyAI](https://www.assemblyai.com), which
-  turns it into text. The app opts out of Deepgram using it to train models. AssemblyAI keeps no
-  audio or text once whoever runs the server turns off model training in its dashboard.
+  service, [Deepgram](https://deepgram.com), which turns it into text. The app opts out of
+  Deepgram using it to train models.
 - **The server stores nothing.** No audio, no text, and it never logs what you say.
-- **The API keys stay on the server.** Your browser never sees them.
+- **The API key stays on the server.** Your browser never sees them.
 
 ---
 
 ## Quick start
 
 **You need:** Node.js 26 or newer, [pnpm](https://pnpm.io) 11, and a
-[Deepgram](https://deepgram.com) or [AssemblyAI](https://www.assemblyai.com) API key (or both)
-for voice following.
+[Deepgram](https://deepgram.com) API key for voice following.
 
 > [!TIP]
 > No key yet? Manual mode and practice mode work without one.
@@ -282,7 +281,7 @@ for voice following.
 git clone https://github.com/rimorin/tk_teleprompter.git && cd tk_teleprompter
 pnpm install
 
-cp apps/server/.env.example apps/server/.env   # then set DEEPGRAM_API_KEY and/or ASSEMBLYAI_API_KEY
+cp apps/server/.env.example apps/server/.env   # then set DEEPGRAM_API_KEY
 pnpm dev                                        # web on :5173, server on :8787
 ```
 
@@ -348,7 +347,7 @@ flowchart LR
     subgraph backend["Server (Fastify)"]
         relay["Relay<br/>access code · limits"]
     end
-    dg["Deepgram Nova-3<br/>or AssemblyAI"]
+    dg["Deepgram<br/>Nova-3 or Flux"]
 
     enc -- "audio · WebSocket" --> relay --> dg
     dg -- "words heard" --> relay -- "words heard" --> match
@@ -362,8 +361,9 @@ flowchart LR
 
 The speech service sends two kinds of results. A **guess** comes quickly and may change. A
 **final** result comes a moment later and does not change. The app uses each one differently.
-Deepgram finalizes a phrase at each short pause; AssemblyAI finalizes word by word, so its final
-words arrive about a second sooner.
+Nova-3 finalizes a phrase at each short pause. Flux finalizes only when you finish a thought, so
+the app treats each Flux word as final once two newer words follow it: about half a second
+sooner than Nova-3, and much sooner in long sentences.
 
 ```mermaid
 sequenceDiagram
@@ -408,7 +408,7 @@ flowchart TD
     far -- "yes" --> offer["Show a 'Jump to …' button<br/>(one tap moves you there)"]
     offer -- "about 14 words agree" --> jump["Jump ahead by itself"]
     offer -- "you carry on where you were" --> gone["The button goes away"]
-    far -- "not sure" --> wait["Stay put<br/>after a few misses: 'Lost place'"]
+    far -- "not sure" --> wait["Stay put<br/>after a few misses: 'Waiting for script'"]
 ```
 
 </details>
@@ -434,7 +434,7 @@ repeats) and knows the true position. Tests use it to measure how closely the ma
 ```
 apps/
   web/        React + Vite front end (presenter, setup, audio capture)
-  server/     Fastify WebSocket relay, Deepgram and AssemblyAI adapters, access control
+  server/     Fastify WebSocket relay, Deepgram adapters (Nova-3 and Flux), access control
 packages/
   shared/     Message formats, tokenizer, matcher, simulator (used by both apps)
 docs/         Screenshots and illustrations
@@ -446,8 +446,8 @@ compose.yaml  Run the production images with Docker Compose
 ### Tech stack
 
 TypeScript (strict) · React 19 · Vite 8 · Fastify 5 · `ws` · Zod · Web Audio `AudioWorklet`,
-WebCodecs `AudioEncoder` and MediaRecorder (Opus) · Deepgram (Nova-3) and AssemblyAI
-(Universal-Streaming) speech-to-text · mammoth (reads `.docx` in the browser) · Caddy · Vitest + Testing Library · pnpm workspaces.
+WebCodecs `AudioEncoder` and MediaRecorder (Opus) · Deepgram (Nova-3 and Flux)
+speech-to-text · mammoth (reads `.docx` in the browser) · Caddy · Vitest + Testing Library · pnpm workspaces.
 
 ## Development
 
@@ -468,10 +468,10 @@ Server settings (API key, access code, limits, allowed origins) are explained in
 - **English only for now.** The design works for other languages, but it has not been tuned for
   them yet.
 - **The highlight can be a little behind your voice.** How much depends on your network and on
-  the speech service: with Deepgram, words are locked in at each short pause; with AssemblyAI,
-  about half a second after you say them.
+  the speech model: with Standard, words are locked in at each short pause; with Fastest, about a
+  second after you say them.
 - **Very noisy rooms and heavy rewording** make it less reliable. It stays put rather than guess,
-  and a tap always puts you back on track.
+  and a tap where you are always puts you back on track.
 - **On iPhone and iPad, switching apps or locking the screen stops the microphone.** Start it
   again when you come back. (The app keeps the screen on while you present to help with this.)
 - **Words said while the network is down are skipped,** not replayed. It reconnects by itself

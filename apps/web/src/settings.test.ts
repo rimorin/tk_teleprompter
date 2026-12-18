@@ -3,13 +3,15 @@ import { DEFAULT_SETTINGS, defaultSettingsFor, sanitizeSettings } from './settin
 
 describe('settings', () => {
   it('sizes first-run defaults to the device', () => {
-    expect(defaultSettingsFor(390)).toMatchObject({ fontSizePx: 30, readingZone: 0.25 });
-    expect(defaultSettingsFor(820)).toMatchObject({ fontSizePx: 38, readingZone: 0.3 });
-    expect(defaultSettingsFor(1440)).toEqual(DEFAULT_SETTINGS);
+    expect(defaultSettingsFor(390, 844)).toMatchObject({ fontSizePx: 30, readingZone: 0.25 });
+    // A phone held sideways.
+    expect(defaultSettingsFor(844, 390)).toMatchObject({ fontSizePx: 30, readingZone: 0.25 });
+    expect(defaultSettingsFor(820, 1180)).toMatchObject({ fontSizePx: 38, readingZone: 0.3 });
+    expect(defaultSettingsFor(1440, 900)).toEqual(DEFAULT_SETTINGS);
   });
 
   it('keeps saved values, clamps bad ones, and fills gaps from the device defaults', () => {
-    const phone = defaultSettingsFor(390);
+    const phone = defaultSettingsFor(390, 844);
     expect(sanitizeSettings({ fontSizePx: 999, theme: 'cosmic' }, phone)).toMatchObject({
       fontSizePx: 120,
       theme: 'cosmic',

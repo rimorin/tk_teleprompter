@@ -8,10 +8,9 @@ dotenv.config({ quiet: true });
 async function main() {
   const config = loadConfig();
   const { app, shutdown } = await buildApp({ config });
-  if (!config.deepgram.apiKey && !config.assemblyai.apiKey) {
+  if (!config.deepgram.apiKey) {
     app.log.warn(
-      'Neither DEEPGRAM_API_KEY nor ASSEMBLYAI_API_KEY is set: live tracking is disabled ' +
-        '(manual/simulated modes still work)',
+      'DEEPGRAM_API_KEY is not set: live tracking is disabled (manual/simulated modes still work)',
     );
   }
   if (!config.limits.accessCode) {

@@ -4,8 +4,7 @@ import { MAX_AUDIO_FRAME_BYTES, PROTOCOL_VERSION, type HealthResponse } from '@t
 import { AccessControl } from './accessControl';
 import type { ServerConfig } from './config';
 import { isAllowedOrigin } from './origin';
-import { AssemblyAiProvider } from './providers/assemblyai';
-import { DeepgramProvider } from './providers/deepgram';
+import { DeepgramFluxProvider, DeepgramProvider } from './providers/deepgram';
 import { registerSessionRoute, type Session } from './sessionSocket';
 
 type AppOptions = {
@@ -28,11 +27,9 @@ export async function buildApp({ config, pingIntervalMs }: AppOptions) {
         ? (_address: string, hop: number) => hop < (config.trustProxy as number)
         : config.trustProxy,
   });
-  // Every provider with credentials is offered; ASR_PROVIDER is the default (listed first) unless
-  // it has none and another does.
-  const all = [new DeepgramProvider(config.deepgram), new AssemblyAiProvider(config.assemblyai)];
-  const preferred = all.find((p) => p.name === config.asrProvider)!;
-  const asr = preferred.configured ? preferred : (all.find((p) => p.configured) ?? preferred);
+  // Every provider with credentials is offered; ASR_PROVIDER is the default (listed first).
+  const all = [new DeepgramProvider(config.deepgram), new DeepgramFluxProvider(config.deepgramFlux)];
+  const asr = all.find((p) => p.name === config.asrProvider)!;
   const providers = [asr, ...all.filter((p) => p !== asr)];
   const access = new AccessControl(config.limits);
   const sessions = new Set<Session>();

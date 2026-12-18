@@ -7,8 +7,10 @@ import {
   type AsrStream,
   type AudioFormat,
   type ProviderErrorDetail,
+  type ProviderTranscript,
 } from './AsrProvider';
 import { normalizeDeepgramMessage } from './normalizeDeepgram';
+import { createFluxNormalizer } from './normalizeFlux';
 
 type DeepgramOptions = {
   apiKey: string | null;
@@ -58,6 +60,24 @@ function header(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
+/** Raw audio needs its encoding and sample rate; Deepgram reads containerized audio's header. */
+function rawAudioParams(format: AudioFormat): Record<string, string> {
+  if (format.encoding === 'opus') return {};
+  return {
+    encoding: format.encoding === 'linear16' ? 'linear16' : 'opus',
+    sample_rate: String(format.sampleRate),
+  };
+}
+
+/** What differs between Deepgram's streaming APIs: Nova-3 (/v1/listen) and Flux (/v2/listen). */
+type Api = {
+  normalize: (raw: unknown) => ProviderTranscript[];
+  /** Control messages that turn the last words final, then end the stream. */
+  finish: readonly string[];
+  /** Nova-3 closes after ~10 s without audio unless sent KeepAlive; Flux rejects KeepAlive. */
+  keepAlive: boolean;
+};
+
 export class DeepgramProvider implements AsrProvider {
   readonly name = 'deepgram';
   readonly encodings = ['linear16', 'opus', 'opus_packets'] as const;
@@ -72,14 +92,8 @@ export class DeepgramProvider implements AsrProvider {
     const params: Record<string, string> = {
       model: this.opts.model,
       language: format.language,
-      // Containerized audio: Deepgram reads encoding and sample rate from the container header.
-      ...(format.encoding !== 'opus'
-        ? {
-            encoding: format.encoding === 'linear16' ? 'linear16' : 'opus',
-            sample_rate: String(format.sampleRate),
-            channels: String(format.channels),
-          }
-        : {}),
+      ...rawAudioParams(format),
+      ...(format.encoding !== 'opus' ? { channels: String(format.channels) } : {}),
       interim_results: 'true',
       endpointing: String(ENDPOINTING_MS),
       // Punctuation and formatting are unnecessary for matching (it normalizes them away).
@@ -93,7 +107,48 @@ export class DeepgramProvider implements AsrProvider {
   }
 
   connect(format: AudioFormat, cb: AsrCallbacks): AsrStream {
-    return new DeepgramStream(this.buildUrl(format), this.opts, format, cb);
+    return new DeepgramStream(this.buildUrl(format), this.opts, format, cb, {
+      normalize: (raw) => {
+        const t = normalizeDeepgramMessage(raw);
+        return t ? [t] : [];
+      },
+      finish: ['Finalize', 'CloseStream'],
+      keepAlive: true,
+    });
+  }
+}
+
+/**
+ * Deepgram Flux: updates every ~240 ms (Nova-3 about once a second), and the normalizer confirms
+ * each word once two newer words follow it, instead of waiting for a pause.
+ */
+export class DeepgramFluxProvider implements AsrProvider {
+  readonly name = 'deepgram-flux';
+  readonly encodings = ['linear16', 'opus', 'opus_packets'] as const;
+  constructor(private readonly opts: DeepgramOptions) {}
+
+  get configured(): boolean {
+    return Boolean(this.opts.apiKey);
+  }
+
+  buildUrl(format: AudioFormat): string {
+    const url = new URL(this.opts.url);
+    const params: Record<string, string> = {
+      model: this.opts.model,
+      ...rawAudioParams(format),
+      mip_opt_out: 'true',
+    };
+    for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
+    return url.toString();
+  }
+
+  connect(format: AudioFormat, cb: AsrCallbacks): AsrStream {
+    return new DeepgramStream(this.buildUrl(format), this.opts, format, cb, {
+      normalize: createFluxNormalizer(),
+      // ForceEndTurn finalizes the current turn; CloseStream alone would leave it unconfirmed.
+      finish: ['ForceEndTurn', 'CloseStream'],
+      keepAlive: false,
+    });
   }
 }
 
@@ -107,6 +162,7 @@ class DeepgramStream implements AsrStream {
   private connectTimer: NodeJS.Timeout | null = null;
   private closedIntentionally = false;
   private requestId: string | undefined;
+  private lastError: ProviderErrorDetail | undefined;
   private done = false;
   private readonly maxPendingBytes: number;
   private readonly lossless: boolean;
@@ -116,6 +172,7 @@ class DeepgramStream implements AsrStream {
     private readonly opts: DeepgramOptions,
     format: AudioFormat,
     private readonly cb: AsrCallbacks,
+    private readonly api: Api,
   ) {
     const droppable = droppableAudioBytes(format, MAX_PENDING_SECONDS);
     this.lossless = droppable === null;
@@ -131,13 +188,15 @@ class DeepgramStream implements AsrStream {
       for (const chunk of this.pending) this.ws.send(chunk);
       this.pending = [];
       this.pendingBytes = 0;
-      const interval = this.opts.keepAliveMs ?? DEFAULT_KEEPALIVE_MS;
-      this.keepAlive = setInterval(
-        () => {
-          if (Date.now() - this.lastAudioAt >= interval) this.sendJson({ type: 'KeepAlive' });
-        },
-        Math.max(250, Math.floor(interval / 2)),
-      );
+      if (api.keepAlive) {
+        const interval = this.opts.keepAliveMs ?? DEFAULT_KEEPALIVE_MS;
+        this.keepAlive = setInterval(
+          () => {
+            if (Date.now() - this.lastAudioAt >= interval) this.sendJson({ type: 'KeepAlive' });
+          },
+          Math.max(250, Math.floor(interval / 2)),
+        );
+      }
       cb.onOpen();
     });
 
@@ -149,8 +208,12 @@ class DeepgramStream implements AsrStream {
       } catch {
         return;
       }
-      const t = normalizeDeepgramMessage(json);
-      if (t) cb.onTranscript(t);
+      // Flux reports a fatal error in a message, then closes without a code or reason.
+      const e = json as { type?: unknown; code?: unknown; description?: unknown } | null;
+      if (e?.type === 'Error') {
+        this.lastError = { dgError: String(e.code ?? ''), reason: String(e.description ?? '') };
+      }
+      for (const t of api.normalize(json)) cb.onTranscript(t);
     });
 
     this.ws.on('upgrade', (res) => {
@@ -172,11 +235,13 @@ class DeepgramStream implements AsrStream {
       if (this.done) return;
       // 1000 after CloseStream is the normal end; other codes mean the provider dropped us.
       if (!this.closedIntentionally && code !== 1000) {
-        // 1008: the audio can't be decoded, so a retry would fail the same way.
-        this.fail(code === 1008 ? 'asr_error' : 'asr_unavailable', {
+        // 1008, or a Flux Error message: the request or audio was refused, so a retry would fail
+        // the same way.
+        this.fail(code === 1008 || this.lastError ? 'asr_error' : 'asr_unavailable', {
           closeCode: code,
           reason: reason.toString() || undefined,
           requestId: this.requestId,
+          ...this.lastError,
         });
         return;
       }
@@ -212,10 +277,8 @@ class DeepgramStream implements AsrStream {
       this.close();
       return;
     }
-    // Finalize flushes pending audio into final results; CloseStream then ends the stream and
-    // Deepgram closes the socket after sending remaining results.
-    this.sendJson({ type: 'Finalize' });
-    this.sendJson({ type: 'CloseStream' });
+    // Deepgram closes the socket after sending the remaining results.
+    for (const type of this.api.finish) this.sendJson({ type });
     this.finishTimer = setTimeout(() => this.close(), FINISH_TIMEOUT_MS);
   }
 
