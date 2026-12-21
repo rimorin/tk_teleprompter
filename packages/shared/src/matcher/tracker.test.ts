@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseScript } from '../tokenizer';
 import { simulateReading, type SimOptions, type SimulatedEvent } from '../sim/simulator';
 import { TALK_SCRIPT } from '../fixtures/scripts';
+import { createStableWordsNormalizer } from '../stableWords';
 import type { TranscriptEvent } from '../types';
 import { createMatchContext } from './context';
 import {
@@ -173,6 +174,49 @@ describe('tracker: interim and final handling', () => {
       }
     }
   });
+
+  it.each([1, 2])(
+    'follows long utterances finalized %i word(s) behind, never running ahead',
+    (stableAfterWords) => {
+      for (let seed = 1; seed <= 10; seed++) {
+        const sims = simulate({
+          seed,
+          substitutionRate: 0.08,
+          fillerRate: 0.05,
+          interimRevisionRate: 0.3,
+          interimEveryWords: 1,
+          segmentWords: [20, 60],
+        });
+        // Replay each segment as one growing utterance, as Flux or an on-device engine sends it.
+        const normalize = createStableWordsNormalizer(stableAfterWords);
+        const utterances = new Map<string, number>();
+        let state = startTracking(initialTrackingState());
+        let sequence = 0;
+        let finals = 0;
+        for (const sim of sims) {
+          const { segmentId, kind, text } = sim.event;
+          if (!utterances.has(segmentId)) utterances.set(segmentId, utterances.size);
+          const segments = normalize({
+            utterance: utterances.get(segmentId)!,
+            words: text.split(' ').map((t) => ({ text: t })),
+            ended: kind === 'final',
+          });
+          for (const segment of segments) {
+            const before = state.confirmedTokenId ?? -1;
+            state = update(ctx, state, { ...segment, sessionId: 'stable', sequence: sequence++ });
+            if (segment.kind === 'final') finals++;
+            expect(state.confirmedTokenId ?? -1, `seed ${seed}`).toBeGreaterThanOrEqual(before);
+            expect(state.confirmedTokenId ?? -1, `seed ${seed}`).toBeLessThanOrEqual(
+              sim.truthTokenId ?? -1,
+            );
+          }
+        }
+        // Words are confirmed as the speaker goes, not only when an utterance ends.
+        expect(finals, `seed ${seed}`).toBeGreaterThan(utterances.size * 3);
+        expect(state.confirmedTokenId, `seed ${seed}`).toBeGreaterThanOrEqual(lastToken - 3);
+      }
+    },
+  );
 
   it('ignores stale (out-of-order) interim revisions', () => {
     let s = startTracking(initialTrackingState());

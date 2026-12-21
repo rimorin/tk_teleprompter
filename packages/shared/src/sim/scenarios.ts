@@ -1,4 +1,5 @@
-import type { ParsedScript, SimOptions } from '@teleprompter/shared';
+import type { ParsedScript } from '../types';
+import type { SimOptions } from './simulator';
 
 export type SimScenario = 'clean' | 'noisy' | 'detours';
 

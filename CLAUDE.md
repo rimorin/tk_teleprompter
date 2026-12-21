@@ -61,7 +61,8 @@ User-facing docs: [README.md](README.md) and [DEPLOYMENT.md](DEPLOYMENT.md).
 ### Layout
 
 - `packages/shared`: protocol schemas, tokenizer, **matcher** (`src/matcher/`) and speaker
-  simulator. Used by both apps.
+  simulator. Used by both apps. `pnpm --filter @teleprompter/shared build` also bundles it
+  (`src/native.ts`) with golden fixtures for the native iOS app in `../talk_teleprompter_ios`.
 - `apps/web`: React + Vite front end (setup, presenter, AudioWorklet capture, WebSocket client)
   and its Caddy image.
 - `apps/server`: Fastify WebSocket relay, Deepgram adapters (Nova-3 and Flux), access control and

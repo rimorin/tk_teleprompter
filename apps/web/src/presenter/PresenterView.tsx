@@ -12,11 +12,14 @@ import {
   markDisconnected,
   pauseTracking,
   reposition,
+  scenarioOptions,
+  SIM_SCENARIOS,
   simulateReading,
   startTracking,
   stopTracking,
   update,
   type ParsedScript,
+  type SimScenario,
   type TrackingState,
 } from '@teleprompter/shared';
 import {
@@ -43,7 +46,6 @@ import { saveAccessCode } from '../live/accessCode';
 import { useLiveSession } from '../live/useLiveSession';
 import { useAutoScroll } from '../scroll/useAutoScroll';
 import { playSimulation, type SimPlayer } from '../sim/simPlayer';
-import { scenarioOptions, SIM_SCENARIOS, type SimScenario } from '../sim/scenarios';
 import {
   currentSection,
   focusTokenId,
