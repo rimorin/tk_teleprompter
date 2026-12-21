@@ -391,6 +391,47 @@ describe('tracker: skips, repeats and jumps', () => {
     }
   });
 
+  it.each([1, 2])(
+    'catches up within 12 words after skipping paragraphs, finalized %i word(s) behind',
+    (stableAfterWords) => {
+      const P = script.paragraphs;
+      for (let a = 1; a < P.length - 1; a++) {
+        for (let b = a + 1; b < P.length; b++) {
+          const to = P[b]!.firstTokenId;
+          const sims = simulate({
+            actions: [{ type: 'skip', atTokenId: P[a]!.firstTokenId, toTokenId: to }],
+            interimEveryWords: 1,
+            segmentWords: [20, 60],
+          });
+          // Replay each segment as one growing utterance, as an on-device engine sends it.
+          const normalize = createStableWordsNormalizer(stableAfterWords);
+          const utterances = new Map<string, number>();
+          let state = startTracking(initialTrackingState());
+          let sequence = 0;
+          let caughtUpAfter = Infinity;
+          for (const sim of sims) {
+            const { segmentId, kind, text } = sim.event;
+            if (!utterances.has(segmentId)) utterances.set(segmentId, utterances.size);
+            for (const segment of normalize({
+              utterance: utterances.get(segmentId)!,
+              words: text.split(' ').map((t) => ({ text: t })),
+              ended: kind === 'final',
+            })) {
+              state = update(ctx, state, { ...segment, sessionId: 'stable', sequence: sequence++ });
+            }
+            const truth = sim.truthTokenId ?? -1;
+            const label = `${a}->${b}`;
+            expect(state.confirmedTokenId ?? -1, label).toBeLessThanOrEqual(truth + 1);
+            if (caughtUpAfter === Infinity && truth >= to && (state.confirmedTokenId ?? -1) >= to) {
+              caughtUpAfter = truth - to + 1;
+            }
+          }
+          expect(caughtUpAfter, `${a}->${b}`).toBeLessThanOrEqual(12);
+        }
+      }
+    },
+  );
+
   it('shows a skipped-to sentence from interims, before any final', () => {
     let s = reposition(startTracking(initialTrackingState()), find('almost every one'));
     const confirmed = s.confirmedTokenId;
@@ -504,7 +545,7 @@ describe('tracker: skips, repeats and jumps', () => {
         decisions.push(s.lastDecision!.kind);
       }
       const label = `finals of ${size}`;
-      // Never on the first final, even a long one; a jump once about 14 words agree.
+      // Never on the first final, even a long one; a jump once about 10 words agree.
       expect(decisions[0], label).toBe('far-pending');
       expect(decisions.at(-1), label).toBe('far');
       expect(script.tokens[s.confirmedTokenId!]!.paragraphId, label).toBe(6);

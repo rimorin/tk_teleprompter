@@ -406,7 +406,7 @@ flowchart TD
     near -- "they match a sentence or two ahead,<br/>and nowhere else (5+ words)" --> skip["Catch up to you"]
     near -- "no" --> far{"Do they match a rare phrase<br/>further ahead, and only there?"}
     far -- "yes" --> offer["Show a 'Jump to …' button<br/>(one tap moves you there)"]
-    offer -- "about 14 words agree" --> jump["Jump ahead by itself"]
+    offer -- "about 10 words agree" --> jump["Jump ahead by itself"]
     offer -- "you carry on where you were" --> gone["The button goes away"]
     far -- "not sure" --> wait["Stay put<br/>after a few misses: 'Waiting for script'"]
 ```
@@ -417,7 +417,7 @@ flowchart TD
   well are enough, as long as they match nowhere else in the script. Even a guess can move the
   highlight, so it catches up in about 2 seconds.
 - **Far jumps are careful.** Quoting a later part of your talk ("later I'll show you…") must not
-  move the script, so a far jump needs about 14 agreeing words. The **Jump to …** button appears
+  move the script, so a far jump needs about 10 agreeing words. The **Jump to …** button appears
   much sooner, after about 5 words, so a real skip is still one tap away.
 - **Repeated phrases never cause a skip.** If the words also match another place in the script,
   it waits for more.
