@@ -54,6 +54,18 @@ const CASES: Array<[string, string, string[]]> = [
     ],
   ],
   [
+    'year, British',
+    'Completion rates climbed to eighty-five percent in 2025.',
+    ['completion rates climbed to eighty five percent in two thousand and twenty five'],
+  ],
+  [
+    'large number, British',
+    'We hired 105 people across 3,450 square metres of office.',
+    [
+      'we hired one hundred and five people across three thousand four hundred and fifty square metres of office',
+    ],
+  ],
+  [
     'ordinal',
     'In the 1st quarter we hired twelve engineers.',
     ['in the first quarter we hired twelve engineers', 'in the 1st quarter we hired 12 engineers'],

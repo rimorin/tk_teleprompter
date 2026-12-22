@@ -36,21 +36,69 @@ export function createStableWordsNormalizer(
   stableAfterWords = STABLE_AFTER_WORDS,
 ): (h: UtteranceHypothesis) => TranscriptSegment[] {
   let utterance = -1;
-  let sent = 0;
+  /** Words of the current utterance already sent as final, as the engine last wrote them. */
+  let sentKeys: string[] = [];
+  /** How many final words this utterance has sent: orders its segments. */
+  let emitted = 0;
   return ({ utterance: u, words, ended }) => {
     if (u !== utterance) {
       utterance = u;
-      sent = 0;
+      sentKeys = [];
+      emitted = 0;
     }
+    const keys = words.map((w) => contentKey(w.text));
+    const sent = sentEnd(sentKeys, keys);
     const finalCount = ended ? words.length : Math.max(sent, words.length - stableAfterWords);
     const out: TranscriptSegment[] = [];
     if (finalCount > sent) {
-      out.push(segment('final', u, sent, words.slice(sent, finalCount)));
-      sent = finalCount;
+      out.push(segment('final', u, emitted, words.slice(sent, finalCount)));
+      emitted += finalCount - sent;
     }
-    out.push(segment('interim', u, sent, words.slice(sent)));
+    const done = Math.max(sent, finalCount);
+    sentKeys = keys.slice(0, done);
+    out.push(segment('interim', u, emitted, words.slice(done)));
     return out;
   };
+}
+
+/** Letters and digits only, so "set up" and "setup" compare by what was said. */
+const contentKey = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+
+/**
+ * Where the words already sent end within a revised hypothesis. Engines sometimes rewrite older
+ * words ("set up" becomes "setup"), so a word count would drift: align the sent words with the
+ * start of the new ones instead, where merging two words into one or splitting one in two costs
+ * nothing, and a changed, missing or extra word costs one. Ties go to the longer prefix.
+ */
+function sentEnd(sent: string[], words: string[]): number {
+  let same = 0;
+  while (same < sent.length && same < words.length && sent[same] === words[same]) same++;
+  if (same === sent.length) return same;
+  const a = sent.slice(same);
+  const b = words.slice(same);
+  // cost[i][j]: aligning a[0..i) with b[0..j).
+  const cost = Array.from({ length: a.length + 1 }, () =>
+    new Array<number>(b.length + 1).fill(Infinity),
+  );
+  for (let i = 0; i <= a.length; i++) {
+    for (let j = 0; j <= b.length; j++) {
+      if (!i && !j) {
+        cost[0]![0] = 0;
+        continue;
+      }
+      let c = Infinity;
+      if (i) c = Math.min(c, cost[i - 1]![j]! + 1);
+      if (j) c = Math.min(c, cost[i]![j - 1]! + 1);
+      if (i && j) c = Math.min(c, cost[i - 1]![j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j && a[i - 2]! + a[i - 1]! === b[j - 1]) c = Math.min(c, cost[i - 2]![j - 1]!);
+      if (i && j > 1 && a[i - 1] === b[j - 2]! + b[j - 1]!) c = Math.min(c, cost[i - 1]![j - 2]!);
+      cost[i]![j] = c;
+    }
+  }
+  const last = cost[a.length]!;
+  let best = 0;
+  for (let j = 1; j <= b.length; j++) if (last[j]! <= last[best]!) best = j;
+  return same + best;
 }
 
 function segment(

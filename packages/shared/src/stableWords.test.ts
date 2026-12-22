@@ -58,4 +58,23 @@ describe('createStableWordsNormalizer', () => {
     // A shorter revision keeps the words already final.
     expect(brief(n(hyp(0, 'good morning everyone')))).toEqual(['interim:2:everyone']);
   });
+
+  it('keeps its place when the engine merges words it already sent', () => {
+    const n = createStableWordsNormalizer();
+    n(hyp(0, 'we also set up four screens nobody missed them'));
+    // The ending merges "set up" into "setup": the last two words are still sent, once.
+    expect(brief(n(hyp(0, 'we also setup four screens nobody missed them', true)))).toEqual([
+      'final:7:missed them',
+      'interim:9:',
+    ]);
+  });
+
+  it('keeps its place when the engine splits a word it already sent', () => {
+    const n = createStableWordsNormalizer();
+    n(hyp(0, 'send the followup email to everyone today'));
+    expect(brief(n(hyp(0, 'send the follow up email to everyone today', true)))).toEqual([
+      'final:5:everyone today',
+      'interim:7:',
+    ]);
+  });
 });

@@ -775,7 +775,7 @@ exports[`full-script baseline: talk > parses into the same paragraphs and tokens
     "3:five",
     "3:percent",
     "3:in",
-    "3:2025[twenty twenty five|two thousand twenty five]",
+    "3:2025[twenty twenty five|two thousand twenty five|two thousand and twenty five]",
     "4:we",
     "4:also",
     "4:removed",

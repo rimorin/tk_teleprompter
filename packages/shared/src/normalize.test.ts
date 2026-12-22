@@ -63,4 +63,17 @@ describe('number words', () => {
     expect(numericSpokenForms('abc')).toEqual([]);
     expect(numericSpokenForms('1.2.3')).toEqual([]);
   });
+
+  it('also offers the British reading with "and"', () => {
+    expect(numericSpokenForms('2025')).toEqual([
+      'twenty twenty five',
+      'two thousand twenty five',
+      'two thousand and twenty five',
+    ]);
+    expect(numericSpokenForms('105')).toEqual(['one hundred five', 'one hundred and five']);
+    expect(numericSpokenForms('3,450')).toContain('three thousand four hundred and fifty');
+    expect(numericSpokenForms('$250')).toContain('two hundred and fifty dollars');
+    expect(numericSpokenForms('101.5')).toContain('one hundred and one point five');
+    expect(numericSpokenForms('1,200')).toEqual(['one thousand two hundred']);
+  });
 });

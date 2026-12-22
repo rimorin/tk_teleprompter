@@ -78,6 +78,14 @@ export function yearToWords(n: number): string | null {
   return `${below100(hi)} ${below100(lo)}`;
 }
 
+/** The British reading: "and" before the part after the last scale word ("one hundred and five"). */
+function withAnd(words: string): string {
+  const parts = words.split(' ');
+  const last = parts.findLastIndex((w) => w === 'hundred' || SCALES.some(([, name]) => name === w));
+  if (last < 0 || last === parts.length - 1) return words;
+  return [...parts.slice(0, last + 1), 'and', ...parts.slice(last + 1)].join(' ');
+}
+
 function toOrdinalWords(words: string): string {
   const parts = words.split(' ');
   const last = parts.pop()!;
@@ -118,10 +126,11 @@ export function numericSpokenForms(chunk: string): string[] {
     return [[...words, plural].join(' ')];
   }
 
-  let spoken = base;
-  if (decimals) spoken += ` point ${[...decimals].map((d) => ONES[Number(d)]).join(' ')}`;
+  const point = decimals ? ` point ${[...decimals].map((d) => ONES[Number(d)]).join(' ')}` : '';
   if (year) forms.push(year);
-  forms.push(spoken);
+  forms.push(base + point);
+  const british = withAnd(base);
+  if (british !== base) forms.push(british + point);
 
   if (suffix === '%') return forms.map((f) => `${f} percent`);
   if (dollar) return forms.map((f) => `${f} ${n === 1 && !decimals ? 'dollar' : 'dollars'}`);

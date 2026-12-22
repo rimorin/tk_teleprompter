@@ -120,7 +120,7 @@ describe('parseScript', () => {
       script.tokens.filter((t) => t.spokenForms).map((t) => [t.displayText, t.spokenForms]),
     );
     expect(forms).toEqual({
-      '2026': ['twenty twenty six', 'two thousand twenty six'],
+      '2026': ['twenty twenty six', 'two thousand twenty six', 'two thousand and twenty six'],
       '1,500': ['one thousand five hundred'],
       '20%': ['twenty percent'],
       $5: ['five dollars'],
