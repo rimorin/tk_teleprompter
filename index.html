@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Spoken: Voice Teleprompter for iPhone</title>
-<meta name="description" content="A teleprompter that follows your voice. Your script scrolls as you speak and waits when you stop. On-device, offline, free.">
-<meta property="og:title" content="Spoken: Voice Teleprompter">
-<meta property="og:description" content="Your script scrolls as you speak and waits when you stop. Nothing leaves your iPhone.">
+<title>Teleprompter: a script that follows your voice</title>
+<meta name="description" content="A free web teleprompter that listens as you talk. Your script scrolls as you speak and waits when you stop. No app, no account.">
+<meta property="og:title" content="Teleprompter: a script that follows your voice">
+<meta property="og:description" content="Your script scrolls as you speak and waits when you stop. Free, in your browser.">
 <meta property="og:image" content="https://rimorin.github.io/tk_teleprompter/img/icon-180.png">
 <meta name="theme-color" content="#f6f4ff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#07060f" media="(prefers-color-scheme: dark)">
@@ -19,7 +19,7 @@
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <nav class="nav" aria-label="Site">
-  <a href="./" aria-current="page"><img src="img/icon.webp" alt="" width="32" height="32">Spoken</a>
+  <a href="./" aria-current="page"><img src="img/icon.webp" alt="" width="32" height="32">Teleprompter</a>
   <a href="support/">Support</a>
   <a href="privacy/">Privacy</a>
 </nav>
@@ -28,19 +28,22 @@
   <header class="hero">
     <img class="mark" src="img/icon.webp" alt="" width="96" height="96">
     <h1>Your script <span class="grad">follows your voice.</span></h1>
-    <p class="lead">Spoken is a teleprompter for iPhone that listens as you talk. It scrolls when you speak, waits when you pause, and finds you when you wander.</p>
-    <span class="store" aria-label="Coming soon to the App Store">
-      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>
-      Coming soon to the App Store
-    </span>
+    <p class="lead">Teleprompter is a free web app that listens as you talk. It scrolls when you speak, waits when you pause, and finds you when you wander.</p>
+    <div class="cta">
+      <a class="button" href="https://tp.rimorin.com">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        Open Teleprompter
+      </a>
+      <a class="button ghost" href="https://github.com/rimorin/tk_teleprompter">See the code</a>
+    </div>
     <ul class="chips" aria-label="At a glance">
-      <li>Free</li><li>No account</li><li>Works offline</li><li>Nothing leaves your iPhone</li>
+      <li>Free</li><li>Open source</li><li>No account</li><li>Phone, tablet or laptop</li>
     </ul>
 
     <div class="demo" data-state="speaking" data-reveal>
       <p class="sr">An animated example: words fade as a speaker says them, a marker sits on the next word, and it waits when the speaker pauses.</p>
       <div class="demo-bar" aria-hidden="true">
-        <span class="pill">Following</span>
+        <span class="pill">Listening</span>
         <span class="meter"><i></i><i></i><i></i><i></i><i></i></span>
         <span class="time">0:00</span>
       </div>
@@ -76,10 +79,10 @@
     <div class="showcase">
       <div data-reveal>
         <span class="eyebrow">The fix</span>
-        <h2 id="fix">Spoken listens, so you can just talk.</h2>
-        <p class="lead">Speech recognition runs on your iPhone and keeps your place one word at a time.</p>
+        <h2 id="fix">Teleprompter listens, so you can just talk.</h2>
+        <p class="lead">Deepgram turns your speech into text, and your browser keeps your place one word at a time.</p>
         <ul>
-          <li><span><b>The next word is marked</b> on a steady reading line, so a glance is enough.</span></li>
+          <li><span><b>The next word is boxed</b> on a steady reading line, so a glance is enough.</span></li>
           <li><span><b>Said words fade.</b> What's left to say stays bright.</span></li>
           <li><span><b>Pause, ad-lib, skip ahead.</b> It waits, then finds you again.</span></li>
         </ul>
@@ -87,7 +90,7 @@
       <div class="phone" data-reveal style="--delay: 0.15s">
         <picture>
           <source srcset="img/cosmic.webp" media="(prefers-color-scheme: dark)">
-          <img src="img/daylight.webp" alt="Spoken presenting a script on iPhone: said words are faded and the next word is highlighted." width="600" height="1304" loading="lazy">
+          <img src="img/daylight.webp" alt="Teleprompter on a phone in a practice run: said words are faded and the next word is boxed on the reading line." width="600" height="1301" loading="lazy">
         </picture>
       </div>
     </div>
@@ -100,61 +103,60 @@
       <article class="card" data-reveal>
         <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 11v2"/></svg></div>
         <h3>Follows word by word</h3>
-        <p>Big, steady text with the next word always on the same line.</p>
+        <p>Big, steady text, with your line held near the top, close to your camera.</p>
       </article>
       <article class="card" data-reveal style="--delay: 0.08s">
         <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></div>
         <h3>No stray taps</h3>
-        <p>While the mic is on, buttons act on a short hold, so a brush of a finger can't move your script.</p>
+        <p>While it follows you, stray touches are ignored and Stop needs a short hold.</p>
       </article>
       <article class="card" data-reveal style="--delay: 0.16s">
         <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></div>
         <h3>Finds you again</h3>
-        <p>Lost? The marker turns into an outline until it hears you, or tap the word you're on.</p>
+        <p>Skip a sentence and it catches up. Skip a section and a Jump to button offers the spot.</p>
       </article>
       <article class="card" data-reveal>
         <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div>
         <h3>Scripts and outlines</h3>
-        <p>Paste or import plain text, Markdown or RTF. Bullet outlines are followed point by point.</p>
+        <p>Paste your talk or upload a .txt or .docx file. Bullet outlines are followed point by point.</p>
       </article>
       <article class="card" data-reveal style="--delay: 0.08s">
         <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></div>
         <h3>Your look</h3>
-        <p>Five themes, or match your phone's light and dark mode. Text size, spacing and a serif option.</p>
+        <p>Five themes, or Auto, which stays dark on stage. Text size, spacing, column width and a serif option.</p>
       </article>
       <article class="card" data-reveal style="--delay: 0.16s">
         <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
-        <h3>Teleprompter rigs</h3>
-        <p>Mirror text for beam-splitter glass, or put the script on an external display while your iPhone keeps the controls.</p>
+        <h3>Rigs and clickers</h3>
+        <p>Mirror text for beam-splitter glass. Presenter clickers and keyboard shortcuts work too.</p>
       </article>
     </div>
   </section>
 
   <section class="band" aria-labelledby="private" data-reveal>
     <div class="shield"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
-    <h2 id="private">Nothing leaves your iPhone.</h2>
-    <p>Your voice is turned into text on the device and never stored or sent. Your scripts stay with you.</p>
+    <h2 id="private">Your script stays on your device.</h2>
+    <p>Only your voice is sent, and only while the mic is on. It's turned into text and not stored.</p>
     <ul class="chips"><li>No account</li><li>No analytics</li><li>No ads</li><li>No tracking</li></ul>
     <p style="margin-top: 1.5rem"><a href="privacy/">Read the privacy policy</a></p>
   </section>
 
   <section aria-labelledby="engines" style="text-align: center">
-    <span class="eyebrow" data-reveal>On-device speech</span>
-    <h2 id="engines" data-reveal>Pick the engine that hears you best.</h2>
+    <span class="eyebrow" data-reveal>Speech by Deepgram</span>
+    <h2 id="engines" data-reveal>Pick the model that keeps up with you.</h2>
     <ul class="engines" data-reveal>
-      <li>Apple Speech<small>Built in</small></li>
-      <li>Parakeet<small>NVIDIA · download</small></li>
-      <li>Nemotron<small>NVIDIA · download</small></li>
-      <li>Moonshine<small>Moonshine AI · download</small></li>
+      <li>Standard<small>Deepgram Nova-3 · confirms at each pause</small></li>
+      <li>Fastest<small>Deepgram Flux · confirms as you go</small></li>
     </ul>
-    <p class="lead" style="margin-top: 1.5rem" data-reveal>Practise anytime: a built-in run plays a simulated speaker through your script.</p>
+    <p class="lead" style="margin-top: 1.5rem" data-reveal>Practise anytime: a built-in run plays a simulated speaker through your script, no mic needed.</p>
+    <p class="lead" style="margin-top: 0.75rem" data-reveal>Open source under the MIT licence. <a href="https://github.com/rimorin/tk_teleprompter">Host it yourself</a>.</p>
   </section>
 </main>
 
 <footer>
   <img src="img/icon.webp" alt="" width="28" height="28">
-  <span>Spoken: Voice Teleprompter · © 2026</span>
-  <nav aria-label="Footer"><a href="support/">Support</a><a href="privacy/">Privacy</a></nav>
+  <span>Teleprompter · © 2026</span>
+  <nav aria-label="Footer"><a href="support/">Support</a><a href="privacy/">Privacy</a><a href="https://github.com/rimorin/tk_teleprompter">GitHub</a></nav>
 </footer>
 </body>
 </html>

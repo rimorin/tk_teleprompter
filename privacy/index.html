@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Privacy policy · Spoken</title>
-<meta name="description" content="Spoken: Voice Teleprompter collects no data. Speech is processed on your iPhone.">
+<title>Privacy policy · Teleprompter</title>
+<meta name="description" content="Teleprompter keeps your script in your browser. Your voice is sent only while the mic is on, to be turned into text, and is not stored.">
 <meta name="theme-color" content="#f6f4ff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#07060f" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="../img/icon-64.png">
@@ -16,7 +16,7 @@
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <nav class="nav" aria-label="Site">
-  <a href="../"><img src="../img/icon.webp" alt="" width="32" height="32">Spoken</a>
+  <a href="../"><img src="../img/icon.webp" alt="" width="32" height="32">Teleprompter</a>
   <a href="../support/">Support</a>
   <a href="./" aria-current="page">Privacy</a>
 </nav>
@@ -25,12 +25,12 @@
   <header class="page-head">
     <span class="eyebrow">Privacy policy</span>
     <h1>Your words <span class="grad">stay yours.</span></h1>
-    <p class="meta">Spoken: Voice Teleprompter for iPhone · Effective 22 December 2026</p>
+    <p class="meta">Teleprompter at tp.rimorin.com · Effective 22 December 2026</p>
   </header>
 
   <div class="card summary" data-reveal>
-    <h2>Spoken collects no data.</h2>
-    <p class="lead">The developer never receives your audio, your scripts, or anything about how you use the app.</p>
+    <h2>Your script never leaves your browser.</h2>
+    <p class="lead">Your voice is sent only while the microphone is on, to be turned into text. Nothing you say is stored.</p>
     <ul class="nos"><li>Accounts</li><li>Analytics</li><li>Ads</li><li>Tracking</li></ul>
   </div>
 
@@ -38,38 +38,37 @@
     <article class="card" data-reveal>
       <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
       <h2>Who we are</h2>
-      <p>Spoken is made by an independent developer, the seller named on its App Store page. To reach us, see <a href="../support/">Support</a>.</p>
+      <p>Teleprompter is made by an independent developer. Its code is open source on <a href="https://github.com/rimorin/tk_teleprompter">GitHub</a>. This policy covers the copy at tp.rimorin.com; if you host your own, you are responsible for it. To reach us, see <a href="../support/">Support</a>.</p>
+    </article>
+    <article class="card" data-reveal>
+      <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg></div>
+      <h2>Your script and settings</h2>
+      <p>Your script and settings are saved in your browser's storage, on your device. Files you upload are read on your device too. None of it is sent to our server. Clearing this site's data in your browser deletes it.</p>
     </article>
     <article class="card" data-reveal>
       <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
       <h2>Your voice</h2>
-      <p>When you turn on the microphone, Spoken turns your speech into text on your iPhone to find your place in the script. The audio and the text are used only while you present. They are not saved and not sent anywhere.</p>
+      <p>When you turn on the microphone, your browser sends the audio over an encrypted connection to our server, which passes it straight on to Deepgram to be turned into text. The text comes back to your browser, which finds your place in the script. Our server doesn't save or log the audio or the text. Nothing is sent while the microphone is off.</p>
     </article>
     <article class="card" data-reveal>
-      <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg></div>
-      <h2>Your scripts and settings</h2>
-      <p>Scripts and settings are stored only on your iPhone, inside the app. They are not uploaded. Deleting the app deletes them.</p>
+      <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></div>
+      <h2>Deepgram</h2>
+      <p>Deepgram turns speech into text for us. We have opted out of Deepgram using it to improve its models, so Deepgram does not keep the audio or the text. It keeps basic usage records, such as when a session ran and how long it lasted. See <a href="https://deepgram.com/privacy">Deepgram's privacy policy</a>.</p>
     </article>
     <article class="card" data-reveal>
-      <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></div>
-      <h2>Speech model downloads</h2>
-      <p>Each speech engine needs a model file, downloaded once from the host that publishes it. Spoken downloads Parakeet, Nemotron and Moonshine only after you tap Get. iOS downloads Apple's models if they aren't on your iPhone yet, in Settings or when you first turn on the microphone.</p>
-      <ul>
-        <li>Apple Speech and Apple Dictation: Apple, through iOS</li>
-        <li>Parakeet and Nemotron: Hugging Face (huggingface.co)</li>
-        <li>Moonshine: Moonshine AI (download.moonshine.ai)</li>
-      </ul>
-      <p>Like any website, these hosts see your device's IP address when it requests the file. Spoken sends them nothing else. Their own privacy policies cover how they handle those requests.</p>
+      <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+      <h2>What our server sees</h2>
+      <p>Like any website, our server and its host, Railway, see your IP address and the addresses your browser requests. The server uses your IP address to limit how many sessions run at once, keeping those counts only in memory. Its logs, kept by the host for a limited time, record requests but never audio, scripts or what you say.</p>
     </article>
     <article class="card" data-reveal>
       <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></div>
       <h2>Your choices</h2>
-      <p>You can turn microphone access off at any time in Settings › Spoken. Without it, you can still scroll and step through your script by hand. Deleting the app removes the models it downloaded.</p>
+      <p>You can present without the microphone: step through your script with the buttons, or practise with the simulated speaker. No audio is sent then. You can allow or block the microphone at any time in your browser's settings for this site.</p>
     </article>
     <article class="card" data-reveal>
       <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2"/><path d="M3 20a6 6 0 0 1 12 0M14 20a4 4 0 0 1 7 0"/></svg></div>
       <h2>Children</h2>
-      <p>Spoken collects no data from anyone, including children.</p>
+      <p>Teleprompter isn't aimed at children and asks no one for personal information.</p>
     </article>
     <article class="card" data-reveal>
       <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></div>
@@ -81,7 +80,7 @@
 
 <footer>
   <img src="../img/icon.webp" alt="" width="28" height="28">
-  <span>Spoken: Voice Teleprompter · © 2026</span>
+  <span>Teleprompter · © 2026</span>
   <nav aria-label="Footer"><a href="../">Home</a><a href="../support/">Support</a></nav>
 </footer>
 </body>

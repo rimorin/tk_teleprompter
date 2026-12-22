@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Support · Spoken</title>
-<meta name="description" content="Help for Spoken: Voice Teleprompter on iPhone.">
+<title>Support · Teleprompter</title>
+<meta name="description" content="Help for Teleprompter, the web teleprompter that follows your voice.">
 <meta name="theme-color" content="#f6f4ff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#07060f" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="../img/icon-64.png">
@@ -16,7 +16,7 @@
 <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <nav class="nav" aria-label="Site">
-  <a href="../"><img src="../img/icon.webp" alt="" width="32" height="32">Spoken</a>
+  <a href="../"><img src="../img/icon.webp" alt="" width="32" height="32">Teleprompter</a>
   <a href="./" aria-current="page">Support</a>
   <a href="../privacy/">Privacy</a>
 </nav>
@@ -25,7 +25,7 @@
   <header class="page-head">
     <span class="eyebrow">Support</span>
     <h1>How can we <span class="grad">help?</span></h1>
-    <p class="lead">Everything you need to present with Spoken on iPhone.</p>
+    <p class="lead">Everything you need to present with Teleprompter.</p>
   </header>
 
   <section aria-labelledby="start">
@@ -33,34 +33,34 @@
     <div class="split steps">
       <article class="card" data-reveal>
         <h3>Add your script</h3>
-        <p>Open the sample talk, or tap the new-script button to paste your own. You can also import plain text, Markdown or RTF.</p>
+        <p>Open <a href="https://tp.rimorin.com">tp.rimorin.com</a>. Paste your talk, upload a .txt or .docx file, or try the sample. Leave a blank line between paragraphs.</p>
       </article>
       <article class="card" data-reveal style="--delay: 0.1s">
-        <h3>Tap Present, then the mic</h3>
-        <p>Start speaking. Spoken marks the next word to say and fades the words you've said.</p>
+        <h3>Tap Start presenting, then the mic</h3>
+        <p>Allow the microphone when your browser asks, and start speaking. The next word is boxed and the words you've said fade.</p>
       </article>
       <article class="card" data-reveal style="--delay: 0.2s">
         <h3>Or practise first</h3>
-        <p>In the presenter, open Settings and pick a practice run. A simulated speaker reads your script, no mic needed.</p>
+        <p>In the presenter, open Settings and tap Start simulation. A simulated speaker reads your script, no mic needed.</p>
       </article>
     </div>
   </section>
 
-  <section aria-labelledby="states">
-    <h2 id="states" data-reveal>What you'll see on stage</h2>
+  <section aria-labelledby="screens">
+    <h2 id="screens" data-reveal>Before you go on</h2>
     <div class="states">
       <div class="state" data-reveal>
-        <div class="phone"><img src="../img/hint.webp" alt="The presenter showing the hint: Hold to go to the next section." width="600" height="1304" loading="lazy"></div>
+        <div class="phone"><img src="../img/setup.webp" alt="The setup screen with the sample talk pasted in and a Start presenting button." width="600" height="1301" loading="lazy"></div>
         <div>
-          <h3>"Hold to go to the next section."</h3>
-          <p class="lead">While the mic is on, a quick tap only shows this hint. Hold a button for a moment to act. That way a stray touch never moves your script mid-talk.</p>
+          <h3>Your script, saved in this browser</h3>
+          <p class="lead">What you paste stays on this device, so it's still there next time. Short lines that start with - or 1. are followed as bullet points, so you can talk around them in your own words.</p>
         </div>
       </div>
       <div class="state" data-reveal>
-        <div class="phone"><img src="../img/lost.webp" alt="The presenter with an outlined word and the status Finding your place." width="600" height="1304" loading="lazy"></div>
+        <div class="phone"><img src="../img/settings.webp" alt="Presenter settings with the voice choice, Standard or Fastest, above the theme picker." width="600" height="1301" loading="lazy"></div>
         <div>
-          <h3>"Finding your place"</h3>
-          <p class="lead">If you go off script, the marker turns into an outline and the status turns yellow. Keep reading and it finds you, or tap the word you're on.</p>
+          <h3>Pick a voice model and a look</h3>
+          <p class="lead">Settings has the speech model, five themes, text size and spacing, mirrored text, and where your reading line sits.</p>
         </div>
       </div>
     </div>
@@ -70,28 +70,36 @@
     <h2 id="faq" data-reveal>Common questions</h2>
     <div class="faq">
       <details data-reveal>
-        <summary>Which speech engine should I use?</summary>
-        <p>Start with Apple Speech: it's built into iOS, which fetches its model from Apple the first time if your iPhone doesn't have it yet. Parakeet and Nemotron are often more accurate. Each needs a one-time download, and Spoken shows the size before you tap Get.</p>
+        <summary>Which speech model should I use?</summary>
+        <p>Standard (Deepgram Nova-3) is the default and confirms words at each short pause. Fastest (Deepgram Flux) confirms each word as you go, so the script keeps closer to you. Try both in a practice talk and keep the one that follows you best.</p>
       </details>
       <details data-reveal>
-        <summary>Does it work offline?</summary>
-        <p>Yes. Once the engine you chose is on your iPhone, Spoken needs no network at all.</p>
+        <summary>What does "Waiting for script" mean?</summary>
+        <p>You've said something that isn't in your script, like a story or a question. Keep going: when you're back on script it finds you. You can also pause and tap the word you're on.</p>
+      </details>
+      <details data-reveal>
+        <summary>Does it need the internet?</summary>
+        <p>Following your voice does. If the connection drops, it reconnects by itself. The buttons always work, even with no network at all.</p>
       </details>
       <details data-reveal>
         <summary>The microphone does nothing.</summary>
-        <p>Check that Settings › Spoken › Microphone is on. Without the mic you can still step through your script with the buttons.</p>
+        <p>Check that your browser allows the microphone for tp.rimorin.com, in the browser's settings for this site. Without the mic you can still step through your script with the buttons.</p>
       </details>
       <details data-reveal>
-        <summary>Can I use it with a teleprompter rig?</summary>
-        <p>Yes. Turn on Mirror text for beam-splitter glass, or connect an external display: the script shows full screen there while your iPhone keeps the controls.</p>
+        <summary>Can I make it full screen on my phone?</summary>
+        <p>Yes. In Safari, tap Share, then Add to Home Screen. It then opens like an app, without the browser bar, and keeps the screen on while you present.</p>
       </details>
       <details data-reveal>
-        <summary>Does light or dark mode change the look?</summary>
-        <p>With the theme set to Match system, Spoken uses Graphite when your iPhone is dark and Daylight when it's light. For a dark stage, pick Graphite to keep it dark either way.</p>
+        <summary>Can I use it with a teleprompter rig or a clicker?</summary>
+        <p>Yes. Turn on mirrored text for beam-splitter glass. Presenter clickers work too: Page Up and Page Down step through your paragraphs.</p>
       </details>
       <details data-reveal>
-        <summary>Does Spoken collect my data?</summary>
-        <p>No. Speech is turned into text on your iPhone and never stored or sent. See the <a href="../privacy/">privacy policy</a>.</p>
+        <summary>Can I host my own copy?</summary>
+        <p>Yes. The code is open source under the MIT licence, and runs on any container host with your own Deepgram key. See the <a href="https://github.com/rimorin/tk_teleprompter">GitHub repository</a>.</p>
+      </details>
+      <details data-reveal>
+        <summary>Do you keep my script or my voice?</summary>
+        <p>No. Your script stays in your browser, and your voice is turned into text without being stored. See the <a href="../privacy/">privacy policy</a>.</p>
       </details>
     </div>
   </section>
@@ -99,7 +107,7 @@
   <section aria-labelledby="contact">
     <div class="card contact" data-reveal>
       <h2 id="contact" style="font-size: clamp(1.6rem, 5vw, 2.2rem); margin: 0">Still stuck?</h2>
-      <p>Report a problem or ask a question on GitHub. Please say which iPhone and iOS version you use, and never include a script you want to keep private.</p>
+      <p>Report a problem or ask a question on GitHub. Please say which device and browser you use, and never include a script you want to keep private.</p>
       <a class="button" href="https://github.com/rimorin/tk_teleprompter/issues/new">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
         Open an issue
@@ -110,7 +118,7 @@
 
 <footer>
   <img src="../img/icon.webp" alt="" width="28" height="28">
-  <span>Spoken: Voice Teleprompter · © 2026</span>
+  <span>Teleprompter · © 2026</span>
   <nav aria-label="Footer"><a href="../">Home</a><a href="../privacy/">Privacy</a></nav>
 </footer>
 </body>

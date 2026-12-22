@@ -23,9 +23,9 @@ if (demo) {
     { until: 20, state: "speaking", text: "<b>You keep going.</b> Said words fade away." },
     { pause: 2800, state: "lost", text: "<b>You go off script.</b> It holds your place." },
     { until: words.length, state: "speaking", text: "<b>You're back.</b> It finds you again." },
-    { pause: 2600, state: "done", text: "Free. No account. Nothing leaves your iPhone." },
+    { pause: 2600, state: "done", text: "Free. No account. Right in your browser." },
   ];
-  const labels = { speaking: "Following", waiting: "Following", lost: "Finding your place", done: "Following" };
+  const labels = { speaking: "Listening", waiting: "Listening", lost: "Waiting for script", done: "Listening" };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   let cursor = 0;
   let seconds = 0;
