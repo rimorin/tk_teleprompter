@@ -50,9 +50,10 @@ export type TrackingState = {
    */
   pendingJump: { position: number; words: number; countedTo: number; missed: number } | null;
   /**
-   * Last token of a distant place the speaker seems to have skipped to (null = none). Only a
-   * suggestion the presenter can accept with a tap: it never moves either cursor. Set from
-   * pending jumps and from interims, so it appears before the evidence is enough to jump.
+   * Last token of a distant place the speaker seems to have skipped to, or gone back to re-read
+   * (null = none). Only a suggestion the presenter can accept with a tap: it never moves either
+   * cursor. Set from pending jumps and from interims, so it appears before the evidence is enough
+   * to jump.
    */
   jumpSuggestion: number | null;
   /**
@@ -126,7 +127,9 @@ export function update(
       ? updateOutlineConfirmed(ctx, next, at, finalWords, added)
       : updateConfirmed(ctx, next, finalWords, added);
     const pending = next.pendingJump;
-    next = { ...next, jumpSuggestion: pending ? ctx.tokenIds[pending.position]! : null };
+    // A final that matches nothing leaves the suggestion: the speaker may pause, then tap it.
+    const kept = next.lastDecision?.kind === 'none' ? next.jumpSuggestion : null;
+    next = { ...next, jumpSuggestion: pending ? ctx.tokenIds[pending.position]! : kept };
   }
   const at = outlineAt(ctx, next.confirmedTokenId);
   return at
@@ -328,8 +331,16 @@ function uniqueIfSkip(ctx: MatchContext, c: Scored | null, anchorPos: number, wo
     : null;
 }
 
-/** Distinctive, unique forward match anywhere after the anchor, or null. */
-function bestFar(ctx: MatchContext, phrase: string[], anchorPos: number): Scored | null {
+/**
+ * Distinctive, unique match anywhere after the anchor, or null. With `behind`, also before the
+ * local window: a re-read the speaker can be offered, never one the tracker jumps to.
+ */
+function bestFar(
+  ctx: MatchContext,
+  phrase: string[],
+  anchorPos: number,
+  behind = false,
+): Scored | null {
   const cfg = ctx.config;
   for (let s = 0; phrase.length - s >= cfg.farMinWords; s++) {
     const sub = phrase.slice(s);
@@ -337,7 +348,9 @@ function bestFar(ctx: MatchContext, phrase: string[], anchorPos: number): Scored
     const cands = alignPhrase(ctx, sub, 0, ctx.keys.length - 1);
     let best: AlignmentCandidate | null = null;
     for (const c of cands) {
-      if (c.endPosition <= anchorPos + 1) continue;
+      const outside =
+        c.endPosition > anchorPos + 1 || (behind && c.endPosition < anchorPos - cfg.localBackSlack);
+      if (!outside) continue;
       if (!best || c.score > best.score + 1e-9) best = c;
     }
     if (!best) continue;
@@ -402,8 +415,13 @@ function updateConfirmed(
     cfg.localThreshold,
   );
   // Script words followed by an ad-lib in the same segment: the tail won't match, so also try
-  // phrases ending earlier among the new words and keep the first that makes forward progress.
-  for (let cut = 1; (!local || local.endPosition <= anchorPos) && cut < newWords; cut++) {
+  // phrases ending earlier among this final's words and keep the first that makes forward
+  // progress. Phrases ending in earlier finals were tried when those arrived.
+  for (
+    let cut = 1;
+    (!local || local.endPosition <= anchorPos) && cut < Math.min(newWords, added);
+    cut++
+  ) {
     const truncated = finalWords.slice(0, finalWords.length - cut).slice(-cfg.phraseWords);
     if (truncated.length < cfg.minLocalWords) break;
     const candidate = bestLocal(
@@ -545,8 +563,9 @@ function updateTentative(
   let jumpSuggestion = state.jumpSuggestion;
   if (onTrack) jumpSuggestion = null;
   else if (keepOnMiss && phrase.length >= cfg.farMinWords) {
-    // Lost locally: look for a distant match now instead of waiting for the next final.
-    const far = bestFar(ctx, phrase, anchorPos);
+    // Lost locally: look for a distant match now instead of waiting for the next final, behind
+    // too (a re-read), since a suggestion moves nothing until it's tapped.
+    const far = bestFar(ctx, phrase, anchorPos, true);
     if (far) jumpSuggestion = ctx.tokenIds[far.endPosition]!;
   }
   return tentativeTokenId === state.tentativeTokenId && jumpSuggestion === state.jumpSuggestion

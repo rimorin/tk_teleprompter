@@ -592,6 +592,78 @@ describe('tracker: skips, repeats and jumps', () => {
     expect(trace.state.confirmedTokenId).toBeGreaterThanOrEqual(lastToken - 1);
   });
 
+  it('suggests going back within a few words when the speaker re-reads an earlier paragraph', () => {
+    const P = script.paragraphs;
+    for (let a = 0; a < P.length - 1; a++) {
+      for (let b = a + 1; b < P.length; b++) {
+        const from = P[a]!.firstTokenId;
+        const sims = simulate({
+          actions: [{ type: 'repeat', atTokenId: P[b]!.firstTokenId, fromTokenId: from }],
+          interimEveryWords: 1,
+          segmentWords: [20, 60],
+        });
+        // Replay each segment as one growing utterance, as an on-device engine sends it.
+        const normalize = createStableWordsNormalizer();
+        const utterances = new Map<string, number>();
+        let state = startTracking(initialTrackingState());
+        let sequence = 0;
+        let rereading = false;
+        let shownAfter = Infinity;
+        let confirmed = -1;
+        for (const sim of sims) {
+          const { segmentId, kind, text } = sim.event;
+          if (!utterances.has(segmentId)) utterances.set(segmentId, utterances.size);
+          for (const segment of normalize({
+            utterance: utterances.get(segmentId)!,
+            words: text.split(' ').map((t) => ({ text: t })),
+            ended: kind === 'final',
+          })) {
+            state = update(ctx, state, { ...segment, sessionId: 'back', sequence: sequence++ });
+          }
+          const label = `${b}->${a}`;
+          expect(state.confirmedTokenId ?? -1, label).toBeGreaterThanOrEqual(confirmed);
+          confirmed = state.confirmedTokenId ?? -1;
+          const truth = sim.truthTokenId ?? -1;
+          if (truth >= from && truth < confirmed - ctx.config.localBackSlack) rereading = true;
+          if (!rereading || shownAfter !== Infinity || state.jumpSuggestion === null) continue;
+          if (state.jumpSuggestion >= confirmed) continue;
+          // Where the speaker is, never ahead of them.
+          expect(state.jumpSuggestion, label).toBeLessThanOrEqual(truth);
+          expect(state.jumpSuggestion, label).toBeGreaterThanOrEqual(truth - 3);
+          shownAfter = truth - from + 1;
+        }
+        expect(shownAfter, `${b}->${a}`).toBeLessThanOrEqual(8);
+        expect(state.confirmedTokenId, `${b}->${a}`).toBeGreaterThanOrEqual(lastToken - 1);
+      }
+    }
+  });
+
+  it('keeps a back suggestion through a pause, and moves only when it is tapped', () => {
+    let s = run(simulate({ actions: [{ type: 'stop', atTokenId: para(4).firstTokenId }] })).state;
+    const confirmed = s.confirmedTokenId!;
+    const words = script.tokens
+      .slice(para(1).firstTokenId, para(1).firstTokenId + 10)
+      .map((t) => t.normalized);
+    const normalize = createStableWordsNormalizer();
+    for (const [k, ended] of [...Array.from({ length: 9 }, (_, k) => [k + 1, false]), [10, true]]) {
+      for (const segment of normalize({
+        utterance: 900,
+        words: words.slice(0, k as number).map((text) => ({ text })),
+        ended: ended as boolean,
+      })) {
+        s = update(ctx, s, { ...segment, sessionId: s.sessionId ?? 'sim', sequence: seq++ });
+      }
+    }
+    // The utterance ended with no interim: the suggestion stays for the speaker to tap. It comes
+    // from the last interim, so it may be the second-to-last word.
+    const target = s.jumpSuggestion!;
+    expect(target).toBeGreaterThanOrEqual(para(1).firstTokenId + 8);
+    expect(target).toBeLessThanOrEqual(para(1).firstTokenId + 9);
+    expect(s.confirmedTokenId).toBe(confirmed);
+    s = reposition(s, target + 1);
+    expect(s.confirmedTokenId).toBe(target);
+  });
+
   it('does not jump on a common phrase that occurs elsewhere', () => {
     let s = run(simulate({ actions: [{ type: 'stop', atTokenId: para(1).firstTokenId }] })).state;
     const before = s.confirmedTokenId!;

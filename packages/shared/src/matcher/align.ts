@@ -61,12 +61,12 @@ function commonPrefix(a: string, b: string): number {
   return i;
 }
 
-/** Returns [cost, isMatch] for aligning spoken word `w` to script position `p`. */
-function substitution(ctx: MatchContext, w: string, p: number): [number, boolean] {
+/** Cost of aligning spoken word `w` to script position `p`; below `costs.substitution` is a match. */
+function substitution(ctx: MatchContext, w: string, p: number): number {
   const key = ctx.keys[p]!;
-  if (w === key || ctx.altKeys[p]?.includes(w)) return [0, true];
-  if (isFuzzy(ctx, w, key)) return [ctx.config.costs.fuzzy, true];
-  return [ctx.config.costs.substitution, false];
+  if (w === key || ctx.altKeys[p]?.includes(w)) return 0;
+  if (isFuzzy(ctx, w, key)) return ctx.config.costs.fuzzy;
+  return ctx.config.costs.substitution;
 }
 
 /**
@@ -104,10 +104,19 @@ export function alignPhrase(
   for (let i = 1; i <= m; i++) {
     const word = phrase[i - 1]!;
     const ins = insCost(word);
+    let row = ctx.wordCosts.get(word);
+    if (!row) {
+      if (ctx.wordCosts.size > 2_000) ctx.wordCosts.clear();
+      row = new Float32Array(ctx.keyCount).fill(-1);
+      ctx.wordCosts.set(word, row);
+    }
     for (let j = 1; j <= w; j++) {
       const p = lo + j - 1;
       const idx = i * cols + j;
-      const [subCost, isMatch] = substitution(ctx, word, p);
+      const id = ctx.keyIds[p]!;
+      let subCost = row[id]!;
+      if (subCost < 0) subCost = row[id] = substitution(ctx, word, p);
+      const isMatch = subCost < costs.substitution;
       let best = cost[(i - 1) * cols + j - 1]! + subCost;
       let bestOp = Op.Sub;
       const insTotal = cost[(i - 1) * cols + j]! + ins;

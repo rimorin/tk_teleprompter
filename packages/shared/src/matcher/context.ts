@@ -31,6 +31,11 @@ export type MatchContext = {
   idf: number[];
   fillers: Set<string>;
   fuzzyCache: Map<string, boolean>;
+  /** Distinct key id per position, so a spoken word is compared once per distinct script word. */
+  keyIds: Int32Array;
+  keyCount: number;
+  /** Spoken word -> substitution cost per distinct key id (-1 = not computed yet). */
+  wordCosts: Map<string, Float32Array>;
   outlines: OutlineRun[];
 };
 
@@ -67,8 +72,18 @@ export function createMatchContext(
   const n = Math.max(1, keys.length);
   const idf = keys.map((k) => (stop.has(k) || !k ? 0 : Math.log(1 + n / counts.get(k)!)));
 
+  const ids = new Map<string, number>();
+  const keyIds = Int32Array.from(keys, (k, p) => {
+    const id = `${k}|${altKeys[p]?.join(' ') ?? ''}`;
+    if (!ids.has(id)) ids.set(id, ids.size);
+    return ids.get(id)!;
+  });
+
   return {
     config,
+    keyIds,
+    keyCount: ids.size,
+    wordCosts: new Map(),
     tokenCount: script.tokens.length,
     tokenIds,
     positionAtOrBefore,
