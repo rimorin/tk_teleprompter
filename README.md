@@ -218,7 +218,8 @@ The script follows you. To jump somewhere yourself, pause and tap any word.
 - Works in portrait and landscape.
 - Add it to your home screen like an app.
 - Light on mobile data: it sends compressed audio, about 16 kbit/s on current Safari and Chrome,
-  and keeps up even on a weak signal.
+  and keeps up even on a weak signal. On strong Wi-Fi, choose **Best quality** in Settings to send
+  uncompressed audio (about 2 MB a minute) for fewer wrong words.
 - Two speech models: **Fastest** (Deepgram Flux) confirms each word without waiting for you to
   pause and is the default; **Standard** (Deepgram Nova-3) confirms words at each short pause.
   Choose in Settings.
@@ -341,7 +342,7 @@ for each option.
 flowchart LR
     subgraph browser["Browser"]
         direction TB
-        mic["Microphone"] --> enc["Audio capture<br/>compressed Opus<br/>(raw PCM on some older browsers)"]
+        mic["Microphone"] --> enc["Audio capture<br/>compressed Opus<br/>(raw PCM for Best quality<br/>and some older browsers)"]
         match["Matcher<br/>finds your place"] --> view["Script view<br/>scrolls to your line"]
         taps["Taps and keys"] --> view
     end

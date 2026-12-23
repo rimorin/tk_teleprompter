@@ -6,6 +6,7 @@ import { endpoints } from '../net/endpoints';
 import { fetchHealth } from '../net/health';
 import { loadAccessCode, saveAccessCode } from './accessCode';
 import { loadProviderChoice, resolveProvider } from './asrProvider';
+import { loadAudioQuality } from './audioQuality';
 
 type LivePhase = 'off' | 'starting' | 'connecting' | 'listening' | 'reconnecting' | 'stopping';
 
@@ -234,7 +235,8 @@ export function useLiveSession(handlers: Handlers) {
     }
     const provider = resolveProvider(health.asr.providers, loadProviderChoice());
     // Older servers don't list encodings: they take PCM and containerized Opus.
-    const format = await pickAudioFormat(provider?.encodings ?? ['linear16', 'opus']);
+    const accepts = provider?.encodings ?? ['linear16', 'opus'];
+    const format = await pickAudioFormat(loadAudioQuality() === 'best' ? ['linear16'] : accepts);
     const session = { format, accessCode, provider: provider?.name };
     sessionRef.current = session;
     // Connect while the microphone starts.

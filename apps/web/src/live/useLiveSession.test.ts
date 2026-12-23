@@ -9,6 +9,7 @@ import {
 } from './useLiveSession';
 import { pickAudioFormat } from '../audio/micCapture';
 import { saveProviderChoice } from './asrProvider';
+import { saveAudioQuality } from './audioQuality';
 
 const mic = { stop: vi.fn(async () => {}), restart: vi.fn(), level: () => 0 };
 
@@ -198,6 +199,14 @@ describe('useLiveSession reconnect', () => {
     await startListening(hook);
     expect(vi.mocked(pickAudioFormat)).toHaveBeenLastCalledWith(['linear16']);
     expect(JSON.parse(lastSocket().sent[0] as string).provider).toBe('deepgram-flux');
+    window.localStorage.clear();
+  });
+
+  it('sends uncompressed audio when best quality is chosen on this device', async () => {
+    saveAudioQuality('best');
+    const { hook } = setup();
+    await startListening(hook);
+    expect(vi.mocked(pickAudioFormat)).toHaveBeenLastCalledWith(['linear16']);
     window.localStorage.clear();
   });
 

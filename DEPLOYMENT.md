@@ -235,7 +235,8 @@ Rules of thumb:
   speakers.
 - **Bandwidth,** per active microphone, in each direction between browser → api → provider:
   about 2 KB/s (≈ 16 kbit/s) where the browser encodes Opus itself (WebCodecs: Safari 26+,
-  Chrome, Edge); 4 KB/s (≈ 32 kbit/s) where it can only record Opus with MediaRecorder; 32 KB/s (≈ 256 kbit/s) with the raw PCM fallback.
+  Chrome, Edge); 4 KB/s (≈ 32 kbit/s) where it can only record Opus with MediaRecorder; 32 KB/s (≈ 256 kbit/s) with raw PCM (the Best quality
+  setting, and browsers without Opus).
 - **App limits:** `MAX_CONCURRENT_SESSIONS` (default 10) caps everyone combined;
   `MAX_SESSIONS_PER_IP` (default 10) caps one network address. Speakers at the same venue or
   office usually share a public IP, so keep the per-IP limit at least your group size. Raise
