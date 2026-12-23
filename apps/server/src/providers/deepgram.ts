@@ -120,7 +120,7 @@ export class DeepgramProvider implements AsrProvider {
 
 /**
  * Deepgram Flux: updates every ~240 ms (Nova-3 about once a second), and the normalizer confirms
- * each word once two newer words follow it, instead of waiting for a pause.
+ * each word once one or two newer words follow it, instead of waiting for a pause.
  */
 export class DeepgramFluxProvider implements AsrProvider {
   readonly name = 'deepgram-flux';

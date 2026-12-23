@@ -220,7 +220,8 @@ The script follows you. To jump somewhere yourself, pause and tap any word.
 - Light on mobile data: it sends compressed audio, about 16 kbit/s on current Safari and Chrome,
   and keeps up even on a weak signal.
 - Two speech models: **Fastest** (Deepgram Flux) confirms each word without waiting for you to
-  pause; **Standard** (Deepgram Nova-3) confirms words at each short pause. Choose in Settings.
+  pause and is the default; **Standard** (Deepgram Nova-3) confirms words at each short pause.
+  Choose in Settings.
 
 </td>
 <td width="50%" valign="top">
@@ -362,8 +363,8 @@ flowchart LR
 The speech service sends two kinds of results. A **guess** comes quickly and may change. A
 **final** result comes a moment later and does not change. The app uses each one differently.
 Nova-3 finalizes a phrase at each short pause. Flux finalizes only when you finish a thought, so
-the app treats each Flux word as final once two newer words follow it: about half a second
-sooner than Nova-3, and much sooner in long sentences.
+the app treats each Flux word as final once a newer word follows it, or two when Flux is
+less sure of the word: usually over a second sooner than Nova-3.
 
 ```mermaid
 sequenceDiagram

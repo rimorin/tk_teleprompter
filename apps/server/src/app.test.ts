@@ -162,7 +162,7 @@ describe('GET /health', () => {
       ok: true,
       protocolVersion: 1,
       asr: {
-        provider: 'deepgram',
+        provider: 'deepgram-flux',
         configured: false,
         providers: [],
       },
@@ -171,14 +171,14 @@ describe('GET /health', () => {
   });
 
   it('offers every provider, the default first, with the encodings each takes', async () => {
-    const { app } = await setup({ ASR_PROVIDER: 'deepgram-flux' });
+    const { app } = await setup({ ASR_PROVIDER: 'deepgram' });
     const res = await app.inject({ method: 'GET', url: '/health' });
     expect(res.json().asr).toEqual({
-      provider: 'deepgram-flux',
+      provider: 'deepgram',
       configured: true,
       providers: [
-        { name: 'deepgram-flux', encodings: ['linear16', 'opus', 'opus_packets'] },
         { name: 'deepgram', encodings: ['linear16', 'opus', 'opus_packets'] },
+        { name: 'deepgram-flux', encodings: ['linear16', 'opus', 'opus_packets'] },
       ],
     });
   });
@@ -189,12 +189,12 @@ describe('provider choice', () => {
 
   it('connects to the provider the client names, or the default', async () => {
     const { wsUrl, upstream } = await setup();
-    (await connectClient(wsUrl)).ws.send(startWith('deepgram-flux'));
-    await until(() => upstream.connections.length === 1, 'flux connection');
-    expect(upstream.connections[0]!.req.url).toContain('model=flux-general-en-v1.5');
+    (await connectClient(wsUrl)).ws.send(startWith('deepgram'));
+    await until(() => upstream.connections.length === 1, 'nova-3 connection');
+    expect(upstream.connections[0]!.req.url).toContain('model=nova-3');
     (await connectClient(wsUrl)).ws.send(start());
     await until(() => upstream.connections.length === 2, 'default connection');
-    expect(upstream.connections[1]!.req.url).toContain('model=nova-3');
+    expect(upstream.connections[1]!.req.url).toContain('model=flux-general-en-v1.5');
   });
 
   it('refuses a provider that is unknown or has no key', async () => {
@@ -297,7 +297,7 @@ describe('GET /health CORS', () => {
 
 describe('session websocket', () => {
   it('relays audio upstream and normalized transcripts back, in order', async () => {
-    const { upstream, wsUrl } = await setup();
+    const { upstream, wsUrl } = await setup({ ASR_PROVIDER: 'deepgram' });
     const client = await connectClient(wsUrl);
     client.ws.send(start());
     await client.waitFor(
@@ -609,7 +609,10 @@ describe('deployment safeguards', () => {
   });
 
   it('ends a session gracefully at the time limit, finalizing pending speech', async () => {
-    const { upstream, wsUrl } = await setup({ MAX_SESSION_MINUTES: '0.01' }); // 600 ms
+    const { upstream, wsUrl } = await setup({
+      ASR_PROVIDER: 'deepgram',
+      MAX_SESSION_MINUTES: '0.01',
+    }); // 600 ms
     const client = await connectClient(wsUrl);
     client.ws.send(start());
     await client.waitFor(isStatus('listening'), 'listening');
@@ -624,7 +627,7 @@ describe('deployment safeguards', () => {
   });
 
   it('on shutdown, finalizes open sessions and tells clients to reconnect', async () => {
-    const { shutdown, upstream, wsUrl } = await setup();
+    const { shutdown, upstream, wsUrl } = await setup({ ASR_PROVIDER: 'deepgram' });
     const client = await connectClient(wsUrl);
     client.ws.send(start());
     await client.waitFor(isStatus('listening'), 'listening');
