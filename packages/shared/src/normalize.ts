@@ -1,3 +1,4 @@
+import { contractionForms } from './contractions';
 import { integerToWords, numericSpokenForms } from './numberWords';
 
 const APOSTROPHES = /[\u2018\u2019\u02BC\u0060\u00B4]/g;
@@ -18,19 +19,20 @@ export function normalizeWord(raw: string): string {
   return s;
 }
 
-/** Spoken renderings of a script chunk that differ from its normalized form (numbers, symbols). */
+/** Spoken renderings of a chunk that differ from its normalized form (numbers, contractions). */
 export function spokenFormsFor(raw: string): string[] {
   // Keep $, %, and inner . , so numeric formats survive; strip other edge punctuation.
   const trimmed = raw
     .normalize('NFC')
     .replace(/^[^\p{L}\p{N}$]+/u, '')
     .replace(/[^\p{L}\p{N}%]+$/u, '');
-  return numericSpokenForms(trimmed);
+  const numeric = numericSpokenForms(trimmed);
+  return numeric.length ? numeric : contractionForms(normalizeWord(raw));
 }
 
 /**
  * Split recognized speech into normalized words. Hyphenated words become separate words and
- * digit tokens are expanded to number words, mirroring how script tokens are compared.
+ * digits and contractions are written out, mirroring how script tokens are compared.
  */
 export function normalizeSpokenText(text: string): string[] {
   const out: string[] = [];

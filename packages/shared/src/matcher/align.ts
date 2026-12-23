@@ -1,4 +1,5 @@
 import type { MatchContext } from './context';
+import { soundKey } from './sound';
 
 export type AlignmentCandidate = {
   /** Matchable position of the last script word aligned to the phrase. */
@@ -10,6 +11,8 @@ export type AlignmentCandidate = {
   /** Number of spoken words matched to script words. */
   matchedWords: number;
 };
+
+const MIN_SOUNDS = 2;
 
 const enum Op {
   None,
@@ -55,6 +58,11 @@ function isFuzzy(ctx: MatchContext, a: string, b: string): boolean {
   return hit;
 }
 
+/** One consonant sound is too little to go on ("by" and "be"). */
+function soundsAlike(ctx: MatchContext, sound: string, p: number): boolean {
+  return sound.length >= MIN_SOUNDS && sound === ctx.sounds[p];
+}
+
 function commonPrefix(a: string, b: string): number {
   let i = 0;
   while (i < a.length && i < b.length && a[i] === b[i]) i++;
@@ -62,10 +70,10 @@ function commonPrefix(a: string, b: string): number {
 }
 
 /** Cost of aligning spoken word `w` to script position `p`; below `costs.substitution` is a match. */
-function substitution(ctx: MatchContext, w: string, p: number): number {
+function substitution(ctx: MatchContext, w: string, sound: string, p: number): number {
   const key = ctx.keys[p]!;
   if (w === key || ctx.altKeys[p]?.includes(w)) return 0;
-  if (isFuzzy(ctx, w, key)) return ctx.config.costs.fuzzy;
+  if (isFuzzy(ctx, w, key) || soundsAlike(ctx, sound, p)) return ctx.config.costs.fuzzy;
   return ctx.config.costs.substitution;
 }
 
@@ -107,15 +115,15 @@ export function alignPhrase(
     let row = ctx.wordCosts.get(word);
     if (!row) {
       if (ctx.wordCosts.size > 2_000) ctx.wordCosts.clear();
-      row = new Float32Array(ctx.keyCount).fill(-1);
+      row = { sound: soundKey(word), costs: new Float32Array(ctx.keyCount).fill(-1) };
       ctx.wordCosts.set(word, row);
     }
     for (let j = 1; j <= w; j++) {
       const p = lo + j - 1;
       const idx = i * cols + j;
       const id = ctx.keyIds[p]!;
-      let subCost = row[id]!;
-      if (subCost < 0) subCost = row[id] = substitution(ctx, word, p);
+      let subCost = row.costs[id]!;
+      if (subCost < 0) subCost = row.costs[id] = substitution(ctx, word, row.sound, p);
       const isMatch = subCost < costs.substitution;
       let best = cost[(i - 1) * cols + j - 1]! + subCost;
       let bestOp = Op.Sub;

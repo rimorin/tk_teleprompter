@@ -86,6 +86,19 @@ const CASES: Array<[string, string, string[]]> = [
     ['we are ready and we have tested everything twice'],
   ],
   [
+    'only contractions',
+    "It's what we've got and it's what they'll see.",
+    ['it is what we have got and it is what they will see'],
+  ],
+  [
+    'negative contractions',
+    "We don't guess and we won't ship what we can't test.",
+    [
+      'we do not guess and we will not ship what we cannot test',
+      'we do not guess and we will not ship what we can not test',
+    ],
+  ],
+  [
     'hyphenated',
     'Please send the follow-up e-mail to the whole group.',
     [
@@ -110,6 +123,11 @@ const CASES: Array<[string, string, string[]]> = [
     'misheard name',
     'Our Kubernetes clusters now scale on their own at night.',
     ['our cooper netties clusters now scale on their own at night'],
+  ],
+  [
+    'sound-alikes',
+    'Phil cleared the whole cache on the main site.',
+    ['fill cleared the hole cash on the mane sight'],
   ],
   [
     'stage directions',

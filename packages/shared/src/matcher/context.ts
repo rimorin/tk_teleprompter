@@ -3,6 +3,7 @@ import { findSentences, type Sentence } from '../sentences';
 import type { ParsedScript } from '../types';
 import { DEFAULT_MATCHER_CONFIG, type MatcherConfig } from './config';
 import { createOutlineContext, type OutlineContext } from './outline';
+import { soundKey } from './sound';
 
 /** Consecutive outline bullets (no prose between them), tracked by bullet, not word by word. */
 export type OutlineRun = {
@@ -25,8 +26,10 @@ export type MatchContext = {
   positionAtOrBefore: Int32Array;
   /** Comparison key per position (normalized, apostrophes removed). */
   keys: string[];
-  /** Multi-word spoken forms per position (split into keys), e.g. "2026" -> [[twenty, twenty, six]]. */
+  /** Multi-word spoken forms per position, e.g. "2026" -> [[twenty, twenty, six]]. */
   multiForms: Array<string[][] | undefined>;
+  /** How each position's key sounds (see soundKey). */
+  sounds: string[];
   /** Single-word alternative keys per position, e.g. "20" -> "twenty". */
   altKeys: Array<string[] | undefined>;
   idf: number[];
@@ -35,8 +38,8 @@ export type MatchContext = {
   /** Distinct key id per position, so a spoken word is compared once per distinct script word. */
   keyIds: Int32Array;
   keyCount: number;
-  /** Spoken word -> substitution cost per distinct key id (-1 = not computed yet). */
-  wordCosts: Map<string, Float32Array>;
+  /** Spoken word -> its sound, and substitution cost per distinct key id (-1 = not computed yet). */
+  wordCosts: Map<string, { sound: string; costs: Float32Array }>;
   outlines: OutlineRun[];
   /** The prose between outlines, sentence by sentence. */
   sentences: Sentence[];
@@ -73,7 +76,9 @@ export function createMatchContext(
   for (const k of keys) counts.set(k, (counts.get(k) ?? 0) + 1);
   const stop = new Set(config.stopWords.map(wordKey));
   const n = Math.max(1, keys.length);
-  const idf = keys.map((k) => (stop.has(k) || !k ? 0 : Math.log(1 + n / counts.get(k)!)));
+  const common = (k: string, p: number) =>
+    !k || stop.has(k) || multiForms[p]?.some((form) => form.every((w) => stop.has(w)));
+  const idf = keys.map((k, p) => (common(k, p) ? 0 : Math.log(1 + n / counts.get(k)!)));
 
   const ids = new Map<string, number>();
   const keyIds = Int32Array.from(keys, (k, p) => {
@@ -93,6 +98,7 @@ export function createMatchContext(
     positionAtOrBefore,
     keys,
     multiForms,
+    sounds: keys.map(soundKey),
     altKeys,
     idf,
     fillers: new Set(config.fillerWords.map(wordKey)),

@@ -173,6 +173,7 @@ export const DEFAULT_MATCHER_CONFIG: MatcherConfig = {
     'from',
     'is',
     'are',
+    'am',
     'was',
     'were',
     'be',

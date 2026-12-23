@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { contractionForms } from './contractions';
 import { normalizeSpokenText, normalizeWord } from './normalize';
 import { integerToWords, numericSpokenForms, yearToWords } from './numberWords';
 
@@ -33,8 +34,34 @@ describe('normalizeSpokenText', () => {
     ]);
   });
 
+  it('writes contractions out, but leaves possessives alone', () => {
+    expect(normalizeSpokenText("I’ll check, it's the team's plan")).toEqual(
+      "i will check it is the team's plan".split(' '),
+    );
+  });
+
   it('returns [] for empty text', () => {
     expect(normalizeSpokenText('   ')).toEqual([]);
+  });
+});
+
+describe('contractionForms', () => {
+  it.each([
+    ["we're", ['we are']],
+    ["i'm", ['i am']],
+    ["they've", ['they have']],
+    ["it's", ['it is', 'it has']],
+    ["she'd", ['she would', 'she had']],
+    ["didn't", ['did not']],
+    ["won't", ['will not']],
+    ["can't", ['can not']],
+    ['cannot', ['can not']],
+    ["let's", ['let us']],
+    ["team's", []],
+    ['were', []],
+    ['constructor', []],
+  ])('%s', (word, forms) => {
+    expect(contractionForms(word)).toEqual(forms);
   });
 });
 

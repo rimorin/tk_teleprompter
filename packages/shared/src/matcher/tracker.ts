@@ -397,7 +397,16 @@ function updateConfirmed(
 ): TrackingState {
   const cfg = ctx.config;
   const end = finalWordEnd(state.transcript);
-  const newWords = Math.max(0, Math.min(finalWords.length, end - state.finalIndexAtLastMatch));
+  // Unmatched words further back than the phrase were probably an ad-lib, not reading: counting
+  // them would let a few common words match ever further ahead.
+  const newWords = Math.max(
+    0,
+    Math.min(
+      finalWords.length,
+      end - state.finalIndexAtLastMatch,
+      Math.max(added, cfg.phraseWords),
+    ),
+  );
   if (newWords === 0) return state;
   const phrase = finalWords.slice(-cfg.phraseWords);
   if (phrase.length < cfg.minLocalWords) return state; // Not enough evidence yet; not a miss.

@@ -306,6 +306,34 @@ describe('tracker: pauses, silence and unrelated speech', () => {
     expectFollows(trace, 3, resumed);
   });
 
+  describe('after a long ad-lib', () => {
+    const ADLIB =
+      'sorry folks someone just waved from outside maybe lunch arrived early which reminds me about grandma cooking dumplings every sunday while grandpa told terrible jokes nobody ever laughed except uncle bob who laughed until he cried anyway';
+    const adlib = (words: number) =>
+      Array.from({ length: words }, (_, i) => ADLIB.split(' ')[i % ADLIB.split(' ').length]!);
+    /** Reads up to `at`, then says `spoken`, five words to a final. */
+    const speak = (source: string, at: number, spoken: string[]) => {
+      const c = createMatchContext(parseScript(source));
+      let s = reposition(startTracking(initialTrackingState()), at);
+      for (let i = 0; i < spoken.length; i += 5) {
+        s = update(c, s, ev('final', spoken.slice(i, i + 5).join(' '), 200_000 + i));
+      }
+      return s;
+    };
+
+    it('is not carried ahead by a few common words', () => {
+      const at = find('there are risks');
+      const spoken = [...adlib(100), ...'and we will see whether'.split(' ')]; // "...measure whether"
+      expect(speak(TALK_SCRIPT, at, spoken).confirmedTokenId).toBe(at - 1);
+    });
+
+    it('picks up where the speaker left off, even in a short script of common words', () => {
+      const source = 'Hello and welcome. It is what it is, and that is what we are here to do.';
+      const s = speak(source, 3, [...adlib(100), ...'it is what it is'.split(' ')]);
+      expect(s.confirmedTokenId).toBe(7);
+    });
+  });
+
   it('confirms script words that precede an ad-lib within the same segment', () => {
     let s = startTracking(initialTrackingState());
     s = update(ctx, s, ev('final', 'good morning and thank you very much for coming', 0));

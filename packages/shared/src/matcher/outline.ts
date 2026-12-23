@@ -74,7 +74,10 @@ export function createOutlineContext(
     for (let id = b.firstTokenId; id <= b.lastTokenId; id++) {
       const token = script.tokens[id]!;
       if (!token.normalized || stopWords.has(token.normalized)) continue;
-      const single = (token.spokenForms ?? []).filter((f) => !f.includes(' '));
+      const spoken = token.spokenForms ?? [];
+      // Written out, contractions like "it's" are only stop words, which are never evidence.
+      if (spoken.some((f) => f.split(' ').every((w) => stopWords.has(w)))) continue;
+      const single = spoken.filter((f) => !f.includes(' '));
       const forms = [...new Set([token.normalized, ...single].map(stem))];
       if (seen.has(forms[0]!)) continue;
       seen.add(forms[0]!);
