@@ -99,10 +99,12 @@ function useFocusMarker(
         lastTop.current = null;
         return;
       }
-      const top = Math.min(...tokens.map((t) => t.offsetTop));
+      // A word's offsetTop is within its paragraph; paragraphs span the full width of the script.
+      const topOf = (t: HTMLElement) => t.offsetTop + t.parentElement!.offsetTop;
+      const top = Math.min(...tokens.map(topOf));
       const left = Math.min(...tokens.map((t) => t.offsetLeft));
       const right = Math.max(...tokens.map((t) => t.offsetLeft + t.offsetWidth));
-      const bottom = Math.max(...tokens.map((t) => t.offsetTop + t.offsetHeight));
+      const bottom = Math.max(...tokens.map((t) => topOf(t) + t.offsetHeight));
       const lineHeight = parseFloat(getComputedStyle(first).lineHeight) || first.offsetHeight;
       const far =
         lastTop.current === null || Math.abs(top - lastTop.current) > GLIDE_MAX_LINES * lineHeight;

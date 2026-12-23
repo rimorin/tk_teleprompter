@@ -43,6 +43,7 @@ import { Sheet } from '../ui/Sheet';
 import { Kbd, Switch } from '../ui/controls';
 import { AccessCodeDialog } from '../live/AccessCodeDialog';
 import { saveAccessCode } from '../live/accessCode';
+import { LEVEL_READINGS_PER_SECOND } from '../audio/voiceLevel';
 import { useLiveSession } from '../live/useLiveSession';
 import { useMeaning, type MeaningStatus } from '../meaning/useMeaning';
 import { useAutoScroll } from '../scroll/useAutoScroll';
@@ -302,23 +303,6 @@ export function PresenterView({
     onNeedsAccessCode: (rejected) => setCodePrompt({ rejected }),
   });
   const micOn = source === 'microphone';
-  // The ring around the mic follows your voice level: you can see it hears you.
-  const micBtnRef = useRef<HTMLButtonElement>(null);
-  const { getLevel } = live;
-  useEffect(() => {
-    const btn = micBtnRef.current;
-    if (!micOn || !btn) return;
-    let frame = 0;
-    const tick = () => {
-      btn.style.setProperty('--level', getLevel().toFixed(3));
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(frame);
-      btn.style.removeProperty('--level');
-    };
-  }, [micOn, getLevel]);
   const showHint = !hintSeen && source === 'none' && server.status !== 'checking';
   const holdRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** Set when a hold stopped: the release's click on the idle button must not restart it. */
@@ -451,6 +435,22 @@ export function PresenterView({
       !live.error &&
       jumpTarget === null,
   );
+  // The ring around the mic follows your voice level: you can see it hears you. It rests while
+  // the controls are faded away.
+  const micBtnRef = useRef<HTMLButtonElement>(null);
+  const { getLevel } = live;
+  useEffect(() => {
+    const btn = micBtnRef.current;
+    if (!micOn || idle || !btn) return;
+    const id = setInterval(
+      () => btn.style.setProperty('--level', getLevel().toFixed(3)),
+      1000 / LEVEL_READINGS_PER_SECOND,
+    );
+    return () => {
+      clearInterval(id);
+      btn.style.removeProperty('--level');
+    };
+  }, [micOn, idle, getLevel]);
   useWakeLock();
   const title = script.source.slice(0, 80).split(/\s+/).slice(0, 7).join(' ');
 

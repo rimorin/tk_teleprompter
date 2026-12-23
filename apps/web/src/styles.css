@@ -2114,7 +2114,7 @@ input[type='range']::-moz-range-thumb {
 .mic-btn[data-connecting] {
   animation: pulse 0.8s infinite alternate;
 }
-/* Live: a ring that swells and brightens with your voice (--level, 0 to 1, set per frame). */
+/* Live: a ring that swells and brightens with your voice (--level, 0 to 1). */
 .mic-ring {
   display: none;
   position: absolute;
@@ -2127,6 +2127,10 @@ input[type='range']::-moz-range-thumb {
     color-mix(in srgb, var(--live) 70%, transparent);
   pointer-events: none;
 }
+  /* Glides between readings (LEVEL_READINGS_PER_SECOND). */
+  transition:
+    transform 70ms linear,
+    opacity 70ms linear;
 .mic-btn[data-live] .mic-ring {
   display: block;
 }
@@ -2383,6 +2387,9 @@ input[type='range']::-moz-range-thumb {
   will-change: transform;
 }
 .focus-marker::after {
+  /* Without this, Safari reworks the whole script on every frame of a fading word. */
+  contain: layout;
+  position: relative; /* words are measured from their paragraph (see useFocusMarker) */
   content: '';
   position: absolute;
   left: 0.14em;
