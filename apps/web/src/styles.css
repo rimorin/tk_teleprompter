@@ -899,8 +899,21 @@ input[type='range']::-moz-range-thumb {
   padding: 0.25rem var(--gutter) 1.5rem;
 }
 .about-lead {
-  margin: 0 0 1rem;
-  color: var(--fg-muted);
+  max-width: 24ch;
+  margin: 0.25rem 0 1.25rem;
+  font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+/* Lights up word by word, as if it were being read. */
+.about-lead > span {
+  animation: word-lit 0.5s var(--ease) calc(0.3s + var(--i) * 0.14s) backwards;
+}
+@keyframes word-lit {
+  from {
+    color: var(--fg-spoken);
+  }
 }
 /* Inside the sheet (itself --bg-elev), cards sit on the page colour to stand out. */
 .about .card,
@@ -959,9 +972,40 @@ input[type='range']::-moz-range-thumb {
 .mock[data-kind='notes'] {
   mask-image: linear-gradient(180deg, #000 70%, transparent);
 }
-.mock[data-kind='prompter'] {
-  align-content: center;
-  gap: 10px;
+.mock-page {
+  display: grid;
+  gap: 8px;
+}
+.mock[data-kind='notes'] .mock-page {
+  animation: lose-place 3.2s var(--ease) 0.4s backwards;
+}
+@keyframes lose-place {
+  20%,
+  30% {
+    transform: translateY(-48px);
+  }
+  45%,
+  55% {
+    transform: translateY(-88px);
+  }
+  70%,
+  80% {
+    transform: translateY(-26px);
+  }
+}
+/* Rows of a fixed height: the page moves up a row per line, keeping the current one on the band. */
+.mock[data-kind='prompter'] .mock-page {
+  position: absolute;
+  inset: 50% 18px auto;
+  grid-auto-rows: 9px;
+  align-items: center;
+  transform: translateY(calc(var(--line) * -17px - 4.5px));
+  transition: transform 0.6s var(--ease);
+}
+.mock[data-kind='prompter'] .mock-bar {
+  transition:
+    background-color 0.4s,
+    opacity 0.4s;
 }
 .mock-bar[data-state='spoken'] {
   opacity: 0.15;
@@ -974,10 +1018,11 @@ input[type='range']::-moz-range-thumb {
 }
 /* The reading line: ◀ ▶ markers at the edges, like the presenter view. */
 .mock-line {
-  position: relative;
-  margin: 0 -18px;
-  padding: 4px 18px;
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 19px;
   background: var(--accent-soft);
+  transform: translateY(-50%);
 }
 .mock-line::before,
 .mock-line::after {
@@ -994,12 +1039,6 @@ input[type='range']::-moz-range-thumb {
 .mock-line::after {
   right: 0;
   border-right: 7px solid var(--accent);
-}
-.mock > span:not(.mock-tag) {
-  display: block;
-}
-.mock > span > .mock-bar {
-  display: block;
 }
 .mock-tag {
   position: absolute;
@@ -1021,6 +1060,13 @@ input[type='range']::-moz-range-thumb {
   background: var(--bg);
   border: 1px solid var(--error);
   color: var(--error);
+  animation: pop-tag 0.35s var(--ease) 3.1s backwards;
+}
+@keyframes pop-tag {
+  from {
+    opacity: 0;
+    transform: translate(50%, -50%) scale(0.8);
+  }
 }
 .mock[data-kind='prompter'] .mock-tag {
   top: 10px;
@@ -1058,8 +1104,9 @@ input[type='range']::-moz-range-thumb {
   }
 }
 .about-heading {
-  margin: 1.75rem 0 0.7rem;
-  font-size: 1rem;
+  margin: 2.25rem 0 0.8rem;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
 }
 
 /* How it follows you: a flow of four steps, top to bottom on phones. */
@@ -1084,6 +1131,12 @@ input[type='range']::-moz-range-thumb {
 .flow-step:last-child {
   margin-bottom: 0;
   border-color: var(--accent);
+  animation: flow-arrive 0.5s var(--ease) calc(0.2s + var(--i) * 0.55s) backwards;
+}
+@keyframes flow-arrive {
+  from {
+    border-color: var(--border);
+  }
 }
 .flow-icon {
   grid-row: span 2;
@@ -1094,6 +1147,17 @@ input[type='range']::-moz-range-thumb {
   border-radius: 50%;
   background: var(--accent-soft);
   color: var(--accent);
+  /* Each step lights up in turn. */
+  animation: flow-lit 0.6s var(--ease) calc(0.2s + var(--i) * 0.55s) backwards;
+}
+@keyframes flow-lit {
+  from {
+    background: transparent;
+    color: var(--fg-spoken);
+  }
+  50% {
+    transform: scale(1.18);
+  }
 }
 .flow-title {
   font-weight: 600;
@@ -1249,6 +1313,17 @@ input[type='range']::-moz-range-thumb {
   stroke-linejoin: round;
   stroke-linecap: round;
 }
+/* Hides the plot until it is drawn; --i on the notes is their second of the minute. */
+.pace-cover {
+  fill: var(--bg);
+  transform: translateX(100%);
+  animation: pace-draw 4s linear 0.3s backwards;
+}
+@keyframes pace-draw {
+  from {
+    transform: none;
+  }
+}
 .pace-label {
   font: 500 13px var(--font-ui);
   fill: var(--fg-muted);
@@ -1256,6 +1331,7 @@ input[type='range']::-moz-range-thumb {
 .pace-note {
   font: 600 14px var(--font-ui);
   fill: var(--error);
+  animation: fade-in 0.3s calc(0.3s + var(--i) * 4s / 60) backwards;
 }
 .pace-legend {
   display: flex;
@@ -1286,6 +1362,20 @@ input[type='range']::-moz-range-thumb {
   width: 12px;
   height: 12px;
   background: color-mix(in srgb, var(--error) 22%, transparent);
+}
+
+@media (min-width: 640px) {
+  .pace {
+    display: grid;
+    grid-template-columns: minmax(0, 460px) auto;
+    gap: 1.5rem;
+    align-items: center;
+    justify-content: space-evenly;
+  }
+  .pace-legend {
+    flex-direction: column;
+    gap: 0.7rem;
+  }
 }
 
 /* Who a full script suits (About). */
@@ -1371,17 +1461,65 @@ input[type='range']::-moz-range-thumb {
 }
 .pline {
   display: flex;
-  flex-direction: column;
+  gap: 0.7rem;
   align-items: center;
-  padding: 0.3rem 0;
+  padding-left: 1.5rem;
   color: var(--fg-muted);
   font-size: 0.78rem;
-  text-align: center;
 }
-.pline::after {
-  content: '⇅';
-  font-size: 1rem;
-  line-height: 1;
+/* A wire between two places: your voice goes out along it, then the words come back. */
+.ptrack {
+  --far: translateY(34px);
+  position: relative;
+  width: 2px;
+  height: 40px;
+  background: var(--border-strong);
+}
+.ptrack::before,
+.ptrack::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  animation: wire 2s ease-in-out 0.4s 2;
+}
+.ptrack::after {
+  background: var(--fg);
+  animation-name: wire-back;
+}
+@keyframes wire {
+  0% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 1;
+    transform: var(--far);
+  }
+  46%,
+  100% {
+    opacity: 0;
+    transform: var(--far);
+  }
+}
+@keyframes wire-back {
+  0%,
+  49% {
+    opacity: 0;
+    transform: var(--far);
+  }
+  50% {
+    opacity: 1;
+    transform: var(--far);
+  }
+  95% {
+    opacity: 1;
+    transform: none;
+  }
 }
 .privacy-points {
   display: grid;
@@ -1415,11 +1553,23 @@ input[type='range']::-moz-range-thumb {
     flex: 1;
   }
   .pline {
-    flex: 0 1 8.5rem;
-    padding: 0 0.4rem;
+    flex: 0 0 8.5rem;
+    display: grid;
+    grid-template-rows: 1fr auto 1fr;
+    gap: 0.35rem;
+    justify-items: center;
+    padding: 0;
   }
-  .pline::after {
-    content: '⇄';
+  .ptrack {
+    --far: translateX(calc(8.5rem - 6px));
+    grid-row: 2;
+    width: 100%;
+    height: 2px;
+  }
+  .ptrack::before,
+  .ptrack::after {
+    top: -2px;
+    left: 0;
   }
 }
 @media (min-width: 768px) {
@@ -1452,6 +1602,15 @@ input[type='range']::-moz-range-thumb {
     display: none;
   }
 }
+/* The demos above play once, when they come into view, and end as drawn without motion. */
+.mock[data-kind='notes']:not([data-seen]) > *,
+.pace:not([data-seen]) :is(.pace-cover, .pace-note),
+.flow:not([data-seen]) :is(.flow-step, .flow-icon),
+.privacy-flow:not([data-seen]) .ptrack::before,
+.privacy-flow:not([data-seen]) .ptrack::after {
+  animation-play-state: paused;
+}
+
 .app-header {
   display: flex;
   align-items: center;

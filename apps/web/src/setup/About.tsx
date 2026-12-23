@@ -14,8 +14,10 @@ import {
   List,
   ListChecks,
   Lock,
+  MessageCircle,
   Mic,
   MousePointerClick,
+  PanelBottomClose,
   Pause,
   RefreshCw,
   Repeat,
@@ -23,9 +25,16 @@ import {
   Server,
   Smartphone,
   Sparkles,
+  Timer,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { ReadingDemo } from './ReadingDemo';
+import { useDemoStep, useSeen } from './useDemo';
+
+const LEAD = 'A teleprompter that listens, so you can look at your audience.'.split(' ');
+
+/** The item's turn in a sequence, for styles.css to delay its animation by. */
+const turn = (i: number) => ({ '--i': i }) as CSSProperties;
 
 /** How voice following works, as a left-to-right (phones: top-to-bottom) flow. */
 const FLOW: Array<{ icon: ReactNode; title: string; text: string }> = [
@@ -64,6 +73,11 @@ const OFF_SCRIPT: Array<{ icon: ReactNode; when: string; then: string }> = [
     then: 'It follows you point by point, so your own words are fine.',
   },
   {
+    icon: <MessageCircle size={16} aria-hidden />,
+    when: 'You say it differently',
+    then: 'Small changes are fine. If you reword whole lines, turn on “Follow my own words” in Settings (beta, English only).',
+  },
+  {
     icon: <CornerDownRight size={16} aria-hidden />,
     when: 'You skip a sentence',
     then: 'It catches up by itself within a few words.',
@@ -86,14 +100,51 @@ const OFF_SCRIPT: Array<{ icon: ReactNode; when: string; then: string }> = [
 ];
 
 /** Line widths (%) for the two little screens in the problem and solution cards. */
-const NOTE_BARS = [92, 86, 95, 70, 90, 84, 96, 78, 88, 93];
-const PROMPTER_BARS: Array<[number, 'spoken' | 'current' | 'next']> = [
-  [60, 'spoken'],
-  [48, 'spoken'],
-  [90, 'current'],
-  [82, 'next'],
-  [58, 'next'],
-];
+const NOTE_BARS = [92, 86, 95, 70, 90, 84, 96, 78, 88, 93, 81, 95, 74, 90];
+const PROMPTER_BARS = [72, 58, 66, 90, 82, 58, 76];
+/** The line the prompter's demo reads on to, and how long it spends on each. */
+const PROMPTER_REST = 3;
+const PROMPTER_STEP_MS = 1100;
+
+/** Notes: swiped down and back up again, looking for the place. */
+function NotesMock() {
+  const [ref, seen] = useSeen<HTMLDivElement>();
+  return (
+    <div ref={ref} className="mock" data-kind="notes" data-seen={seen || undefined} aria-hidden>
+      <div className="mock-page">
+        {NOTE_BARS.map((width, i) => (
+          <span key={i} className="mock-bar" style={{ width: `${width}%` }} />
+        ))}
+      </div>
+      <span className="mock-tag">
+        <Hand size={14} /> Where was I?
+      </span>
+    </div>
+  );
+}
+
+/** This app: the script moves up as each line is said, so the current one stays put. */
+function PrompterMock() {
+  const [ref, line] = useDemoStep<HTMLDivElement>(PROMPTER_REST, PROMPTER_STEP_MS);
+  return (
+    <div ref={ref} className="mock" data-kind="prompter" aria-hidden>
+      <span className="mock-line" />
+      <div className="mock-page" style={{ '--line': line } as CSSProperties}>
+        {PROMPTER_BARS.map((width, i) => (
+          <span
+            key={i}
+            className="mock-bar"
+            data-state={i < line ? 'spoken' : i === line ? 'current' : undefined}
+            style={{ width: `${width}%` }}
+          />
+        ))}
+      </div>
+      <span className="mock-tag">
+        <Mic size={14} /> Following you
+      </span>
+    </div>
+  );
+}
 
 /** What research and speaking coaches say about looking down at notes (sources in the README). */
 const FACTS: Array<{ icon: ReactNode; title: string; text: string }> = [
@@ -161,13 +212,21 @@ const points = (pts: Array<[number, number]>) =>
   pts.map(([t, p]) => `${cx(t).toFixed(1)},${cy(p).toFixed(1)}`).join(' ');
 
 function PaceChart() {
+  const [ref, seen] = useSeen<HTMLElement>();
   return (
-    <figure className="card pace">
+    <figure ref={ref} className="card pace" data-seen={seen || undefined}>
       <svg
         viewBox={`0 0 ${CHART.w} ${CHART.h}`}
         role="img"
         aria-label="Place in the script over time. When you pause, a fixed-speed scroll runs ahead of you. When you skip a sentence, it falls behind. Voice following stays on your line."
       >
+        {GAPS.map((gap, i) => (
+          <polygon key={i} className="pace-gap" points={points(gap)} />
+        ))}
+        <polyline className="pace-scroll" points={points(FIXED_SCROLL)} />
+        <polyline className="pace-you" points={points(SPEAKER)} />
+        {/* Slides away to the right, so both lines are drawn as the minute passes. */}
+        <rect className="pace-cover" width={CHART.w} height={CHART.h} />
         <line
           className="pace-axis"
           x1={CHART.left}
@@ -182,21 +241,16 @@ function PaceChart() {
           x2={CHART.right}
           y2={CHART.bottom}
         />
-        {GAPS.map((gap, i) => (
-          <polygon key={i} className="pace-gap" points={points(gap)} />
-        ))}
-        <polyline className="pace-scroll" points={points(FIXED_SCROLL)} />
-        <polyline className="pace-you" points={points(SPEAKER)} />
         <text className="pace-label" x={CHART.left + 8} y={CHART.top + 12}>
           Place in script
         </text>
         <text className="pace-label" x={CHART.right} y={CHART.bottom - 8} textAnchor="end">
           Time →
         </text>
-        <text className="pace-note" x={cx(24)} y={cy(50) + 22} textAnchor="middle">
+        <text className="pace-note" style={turn(24)} x={cx(24)} y={cy(50) + 22} textAnchor="middle">
           Pause
         </text>
-        <text className="pace-note" x={cx(45) - 8} y={cy(132.5)} textAnchor="end">
+        <text className="pace-note" style={turn(45)} x={cx(45) - 8} y={cy(132.5)} textAnchor="end">
           Skip
         </text>
       </svg>
@@ -228,6 +282,11 @@ const TIPS: Array<{ icon: ReactNode; title: string; text: string }> = [
     text: 'Use Previous and Next, or pause and tap any word, and the script goes there.',
   },
   {
+    icon: <PanelBottomClose size={16} aria-hidden />,
+    title: 'Controls gone?',
+    text: 'They hide while it follows you. Tap the screen to bring them back. To stop, hold the stop button.',
+  },
+  {
     icon: <ListChecks size={16} aria-hidden />,
     title: 'Speaking from points?',
     text: 'Start each one with - or 1. Points with names, numbers or specific terms are the easiest to follow.',
@@ -237,27 +296,33 @@ const TIPS: Array<{ icon: ReactNode; title: string; text: string }> = [
     title: 'On a laptop?',
     text: 'Press ? for keyboard shortcuts. Presenter clickers work too.',
   },
+  {
+    icon: <Timer size={16} aria-hidden />,
+    title: 'Keeping to time?',
+    text: 'When you finish, the end of the script shows how long you spoke.',
+  },
 ];
 
 /** Why the app exists and how it works, in plain words for speakers. */
 export function About() {
+  const [flowRef, flowSeen] = useSeen<HTMLOListElement>();
+  const [privacyRef, privacySeen] = useSeen<HTMLDivElement>();
   return (
     <section className="about" aria-label="Why this app">
-      <p className="about-lead">A teleprompter that listens, so you can look at your audience.</p>
+      <p className="about-lead">
+        {LEAD.map((word, i) => (
+          <span key={i} style={turn(i)}>
+            {word}{' '}
+          </span>
+        ))}
+      </p>
 
       <div className="about-grid">
         <div className="card about-card" data-kind="problem">
           <h3 className="card-title">
             <AlertCircle size={17} aria-hidden /> The problem
           </h3>
-          <div className="mock" data-kind="notes" aria-hidden>
-            {NOTE_BARS.map((width, i) => (
-              <span key={i} className="mock-bar" style={{ width: `${width}%` }} />
-            ))}
-            <span className="mock-tag">
-              <Hand size={14} /> Where was I?
-            </span>
-          </div>
+          <NotesMock />
           <ul>
             <li>
               Notes on a phone or tablet need scrolling. Every swipe takes your eyes off the room.
@@ -271,23 +336,7 @@ export function About() {
           <h3 className="card-title">
             <Lightbulb size={17} aria-hidden /> The solution
           </h3>
-          <div className="mock" data-kind="prompter" aria-hidden>
-            {PROMPTER_BARS.map(([width, state], i) => {
-              const bar = (
-                <span className="mock-bar" data-state={state} style={{ width: `${width}%` }} />
-              );
-              return state === 'current' ? (
-                <span key={i} className="mock-line">
-                  {bar}
-                </span>
-              ) : (
-                <span key={i}>{bar}</span>
-              );
-            })}
-            <span className="mock-tag">
-              <Mic size={14} /> Following you
-            </span>
-          </div>
+          <PrompterMock />
           <ul>
             <li>It listens as you speak and keeps your line at eye level. No scrolling.</li>
             <li>Look up, pause or tell a story. When you look back down, your place is waiting.</li>
@@ -328,9 +377,14 @@ export function About() {
       </div>
 
       <h3 className="about-heading">How it follows you</h3>
-      <ol className="flow" aria-label="How voice following works">
+      <ol
+        ref={flowRef}
+        className="flow"
+        data-seen={flowSeen || undefined}
+        aria-label="How voice following works"
+      >
         {FLOW.map((step, i) => (
-          <li key={step.title} className="flow-step">
+          <li key={step.title} className="flow-step" style={turn(i)}>
             <span className="flow-icon">{step.icon}</span>
             <span className="flow-title">{step.title}</span>
             <span className="flow-text">{step.text}</span>
@@ -415,14 +469,20 @@ export function About() {
 
       <h3 className="about-heading">Your privacy</h3>
       <div className="card privacy-map">
-        <div className="privacy-flow" aria-hidden>
+        <div
+          ref={privacyRef}
+          className="privacy-flow"
+          data-seen={privacySeen || undefined}
+          aria-hidden
+        >
           <div className="pnode" data-kind="device">
             <Smartphone size={18} />
             <span>Your device</span>
             <small>Script stays here</small>
           </div>
           <span className="pline">
-            <span>voice out, words back (only while the mic is on)</span>
+            <i className="ptrack" />
+            <span>voice out, words back</span>
           </span>
           <div className="pnode">
             <Server size={18} />
@@ -430,6 +490,7 @@ export function About() {
             <small>Stores nothing</small>
           </div>
           <span className="pline">
+            <i className="ptrack" />
             <span>voice out, words back</span>
           </span>
           <div className="pnode">
