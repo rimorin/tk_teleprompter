@@ -6,7 +6,7 @@ const EnvSchema = z.object({
   HOST: z.string().default('127.0.0.1'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   /** Default speech provider; presenters can choose any other that has a key. */
-  ASR_PROVIDER: z.enum(['deepgram', 'deepgram-flux']).default('deepgram'),
+  ASR_PROVIDER: z.enum(['deepgram', 'deepgram-flux']).default('deepgram-flux'),
   DEEPGRAM_API_KEY: z.string().trim().optional(),
   DEEPGRAM_URL: z.url().default('wss://api.deepgram.com/v1/listen'),
   DEEPGRAM_MODEL: z.string().default('nova-3'),

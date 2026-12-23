@@ -31,9 +31,11 @@ const WORDS_PER_UTTERANCE = 1_000_000;
  * stream, since it remembers how much of the current utterance was already sent as final.
  * Engines that never revise a word once a newer one follows (greedy transducers such as Parakeet)
  * can pass 1: only the newest word, which may still grow, waits.
+ * With `confidentAt`, a word the engine is at least this sure of waits for only one newer word.
  */
 export function createStableWordsNormalizer(
   stableAfterWords = STABLE_AFTER_WORDS,
+  confidentAt = Infinity,
 ): (h: UtteranceHypothesis) => TranscriptSegment[] {
   let utterance = -1;
   /** Words of the current utterance already sent as final, as the engine last wrote them. */
@@ -48,7 +50,9 @@ export function createStableWordsNormalizer(
     }
     const keys = words.map((w) => contentKey(w.text));
     const sent = sentEnd(sentKeys, keys);
-    const finalCount = ended ? words.length : Math.max(sent, words.length - stableAfterWords);
+    const confident = (words.at(-2)?.confidence ?? 0) >= confidentAt;
+    const waiting = confident ? 1 : stableAfterWords;
+    const finalCount = ended ? words.length : Math.max(sent, words.length - waiting);
     const out: TranscriptSegment[] = [];
     if (finalCount > sent) {
       out.push(segment('final', u, emitted, words.slice(sent, finalCount)));

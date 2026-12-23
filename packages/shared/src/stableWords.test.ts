@@ -52,6 +52,25 @@ describe('createStableWordsNormalizer', () => {
     ]);
   });
 
+  it('finalizes a word the engine is sure of once one newer word follows', () => {
+    const n = createStableWordsNormalizer(2, 0.95);
+    const heard = (...words: [string, number?][]) =>
+      brief(
+        n({
+          utterance: 0,
+          words: words.map(([text, confidence]) => ({ text, confidence })),
+          ended: false,
+        }),
+      );
+    expect(heard(['good', 0.95])).toEqual(['interim:0:good']);
+    expect(heard(['good', 0.95], ['morn', 0.99])).toEqual(['final:0:good', 'interim:1:morn']);
+    // Unsure of "morning", or no confidence given: it waits for a second newer word.
+    expect(heard(['good', 0.95], ['morning', 0.94], ['every', 0.99])).toEqual([
+      'interim:1:morning every',
+    ]);
+    expect(heard(['good'], ['morning'], ['every'])).toEqual(['interim:1:morning every']);
+  });
+
   it('never takes back a word it already sent as final', () => {
     const n = createStableWordsNormalizer();
     n(hyp(0, 'good morning every one'));

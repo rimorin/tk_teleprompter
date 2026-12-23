@@ -23,7 +23,6 @@ import {
   Server,
   Smartphone,
   Sparkles,
-  Zap,
 } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 
@@ -236,11 +235,6 @@ const TIPS: Array<{ icon: ReactNode; title: string; text: string }> = [
     icon: <Keyboard size={16} aria-hidden />,
     title: 'On a laptop?',
     text: 'Press ? for keyboard shortcuts. Presenter clickers work too.',
-  },
-  {
-    icon: <Zap size={16} aria-hidden />,
-    title: 'Want it quicker?',
-    text: 'Choose “Fastest” in Settings: it confirms your words without waiting for a pause.',
   },
 ];
 
