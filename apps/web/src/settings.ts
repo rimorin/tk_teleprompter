@@ -23,6 +23,8 @@ export type PresenterSettings = {
   columnWidthEm: number;
   typeface: Typeface;
   mirrored: boolean;
+  /** Follow reworded speech with the on-device meaning model. */
+  followMeaning: boolean;
 };
 
 export const SETTINGS_LIMITS = {
@@ -40,6 +42,7 @@ export const DEFAULT_SETTINGS: PresenterSettings = {
   columnWidthEm: 30,
   typeface: 'sans',
   mirrored: false,
+  followMeaning: false,
 };
 
 /**
@@ -89,6 +92,7 @@ export function sanitizeSettings(
       ? (v.typeface as Typeface)
       : defaults.typeface,
     mirrored: typeof v.mirrored === 'boolean' ? v.mirrored : defaults.mirrored,
+    followMeaning: typeof v.followMeaning === 'boolean' ? v.followMeaning : defaults.followMeaning,
   };
 }
 

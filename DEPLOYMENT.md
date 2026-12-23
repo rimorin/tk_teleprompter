@@ -233,6 +233,10 @@ Rules of thumb:
 
 - **Size:** a small instance (0.5 vCPU, 256 MB) comfortably serves dozens of simultaneous
   speakers.
+- **On-device model:** building the web app downloads a 34 MB model
+  ([bge-small-en-v1.5](https://huggingface.co/Xenova/bge-small-en-v1.5), MIT) from Hugging Face, so
+  the build needs internet access. Each device that turns on "Follow my own words" downloads about
+  28 MB from `web`, then keeps it in the browser's cache.
 - **Bandwidth,** per active microphone, in each direction between browser → api → provider:
   about 2 KB/s (≈ 16 kbit/s) where the browser encodes Opus itself (WebCodecs: Safari 26+,
   Chrome, Edge); 4 KB/s (≈ 32 kbit/s) where it can only record Opus with MediaRecorder; 32 KB/s (≈ 256 kbit/s) with raw PCM (the Best quality

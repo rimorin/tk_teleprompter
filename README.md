@@ -224,6 +224,9 @@ The script follows you. To jump somewhere yourself, pause and tap any word.
 - Two speech models: **Fastest** (Deepgram Flux) confirms each word without waiting for you to
   pause and is the default; **Standard** (Deepgram Nova-3) confirms words at each short pause.
   Choose in Settings.
+- **Follow my own words** (beta, English only, off by default): keeps your place when you say a line
+  differently from how it's written. Turn it on in Settings; it downloads about 28 MB and runs on
+  your device.
 
 </td>
 <td width="50%" valign="top">
@@ -263,7 +266,7 @@ flowchart LR
 ```
 
 - **Your script never leaves your browser.** It is saved on your device only. `.docx` files are
-  read on your device too.
+  read on your device too. "Follow my own words" compares meaning on your device as well.
 - **Audio is sent only while the microphone is on.** It goes through the app server to the speech
   service, [Deepgram](https://deepgram.com), which turns it into text. The app opts out of
   Deepgram using it to train models.

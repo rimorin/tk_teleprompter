@@ -26,6 +26,9 @@ function siteOrigin(): Plugin {
 
 export default defineConfig({
   plugins: [react(), siteOrigin(), ...(mobile ? [basicSsl({ name: 'teleprompter-dev' })] : [])],
+  // The model runtime finds its WebAssembly file relative to its own module.
+  optimizeDeps: { exclude: ['onnxruntime-web'] },
+  worker: { format: 'es' },
   server: {
     port: 5173,
     host: mobile ? true : 'localhost',

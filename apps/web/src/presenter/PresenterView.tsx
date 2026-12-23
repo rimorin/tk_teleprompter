@@ -44,6 +44,7 @@ import { Kbd, Switch } from '../ui/controls';
 import { AccessCodeDialog } from '../live/AccessCodeDialog';
 import { saveAccessCode } from '../live/accessCode';
 import { useLiveSession } from '../live/useLiveSession';
+import { useMeaning, type MeaningStatus } from '../meaning/useMeaning';
 import { useAutoScroll } from '../scroll/useAutoScroll';
 import { playSimulation, type SimPlayer } from '../sim/simPlayer';
 import {
@@ -180,6 +181,14 @@ function LeaveDialog({ onLeave, onStay }: { onLeave: () => void; onStay: () => v
   );
 }
 
+const MEANING_HINTS: Record<MeaningStatus, string> = {
+  off: 'Beta, English only. Keeps up when you reword a line. Downloads about 28 MB.',
+  short: 'This script is too short for it: it needs at least 5 sentences.',
+  loading: 'Getting ready…',
+  ready: 'Ready. It runs on this device, so your script stays here.',
+  failed: "Couldn't load. Your exact words are still followed.",
+};
+
 /** Offers the distant place the speaker seems to have skipped to; one tap moves there. */
 function JumpChip({
   script,
@@ -221,6 +230,7 @@ export function PresenterView({
   const scrollerRef = useRef<HTMLDivElement>(null);
   const fullscreen = useFullscreen(rootRef);
   const ctx = useMemo(() => createMatchContext(script), [script]);
+  const meaning = useMeaning(ctx, settings.followMeaning, tracking, setTracking);
   const bullets = useMemo(() => ctx.outlines.flatMap((r) => r.outline.bullets), [ctx]);
   const secs = useMemo(() => sections(script, bullets), [script, bullets]);
   const [source, setSource] = useState<Source>('none');
@@ -643,6 +653,15 @@ export function PresenterView({
         <Sheet label="Settings" onClose={() => setSettingsOpen(false)}>
           <DisplayPanel settings={settings} onChange={update_} />
           <VoicePanel micOn={micOn} />
+          <section className="panel-body">
+            <h3 className="panel-title">Following</h3>
+            <Switch
+              label="Follow my own words"
+              hint={MEANING_HINTS[meaning]}
+              checked={settings.followMeaning}
+              onChange={(followMeaning) => update_({ followMeaning })}
+            />
+          </section>
           <section className="panel-body">
             <h3 className="panel-title">Practice without a microphone</h3>
             <p className="muted small">

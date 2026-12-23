@@ -21,6 +21,8 @@ ENV VITE_API_ORIGIN=$VITE_API_ORIGIN
 ARG VITE_PUBLIC_URL=
 ENV VITE_PUBLIC_URL=$VITE_PUBLIC_URL
 RUN pnpm --filter @teleprompter/web build
+# Caddy doesn't compress .onnx files itself, and compressing the runtime per request is slow.
+RUN gzip -k9 apps/web/dist/assets/*.onnx apps/web/dist/assets/*.wasm
 
 FROM caddy:2-alpine
 WORKDIR /srv
