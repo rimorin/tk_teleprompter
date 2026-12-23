@@ -1,7 +1,6 @@
 import { X } from 'lucide-react';
-import { useEffect, useRef } from 'react';
 import { Kbd } from '../ui/controls';
-import { useEscapeKey } from '../ui/useEscapeKey';
+import { Modal } from '../ui/Modal';
 
 const SHORTCUTS: Array<[keys: string[], action: string]> = [
   [['M'], 'Start / stop microphone'],
@@ -15,21 +14,12 @@ const SHORTCUTS: Array<[keys: string[], action: string]> = [
 ];
 
 export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
-  const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => closeRef.current?.focus(), []);
-  useEscapeKey(onClose);
   return (
-    <div className="overlay" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="dialog" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+    <Modal className="overlay" label="Keyboard shortcuts" onClose={onClose}>
+      <div className="dialog">
         <div className="dialog-head">
           <h2>Keyboard shortcuts</h2>
-          <button
-            ref={closeRef}
-            type="button"
-            className="icon-btn"
-            onClick={onClose}
-            aria-label="Close"
-          >
+          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
             <X size={18} aria-hidden />
           </button>
         </div>
@@ -47,6 +37,6 @@ export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
           ))}
         </dl>
       </div>
-    </div>
+    </Modal>
   );
 }

@@ -1,7 +1,7 @@
 import { X } from 'lucide-react';
 import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react';
 import { prefersReducedMotion } from '../scroll/useAutoScroll';
-import { useEscapeKey } from './useEscapeKey';
+import { Modal } from './Modal';
 
 type Props = {
   label: string;
@@ -57,27 +57,11 @@ export function Sheet({ label, onClose, children, wide = false }: Props) {
       panel.animate?.({ transform: [from, 'none'] }, { duration: SLIDE_MS, easing: 'ease-out' });
     }
   };
-  useEscapeKey(close);
-  // Focus the panel while open, then give focus back to whatever opened it.
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
-    panelRef.current?.focus();
-    return () => previous?.focus?.();
-  }, []);
+  // Focus the panel rather than its first control.
+  useEffect(() => panelRef.current?.focus(), []);
   return (
-    <div
-      className="sheet-backdrop"
-      data-wide={wide || undefined}
-      onPointerDown={(e) => e.target === e.currentTarget && close()}
-    >
-      <div
-        ref={panelRef}
-        className="sheet"
-        role="dialog"
-        aria-modal="true"
-        aria-label={label}
-        tabIndex={-1}
-      >
+    <Modal className="sheet-backdrop" label={label} wide={wide} onClose={close}>
+      <div ref={panelRef} className="sheet" tabIndex={-1}>
         <div
           className="sheet-grip"
           onPointerDown={startDrag}
@@ -95,6 +79,6 @@ export function Sheet({ label, onClose, children, wide = false }: Props) {
         </div>
         <div className="sheet-body">{children}</div>
       </div>
-    </div>
+    </Modal>
   );
 }

@@ -1,6 +1,6 @@
 import { KeyRound, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { useEscapeKey } from '../ui/useEscapeKey';
+import { Modal } from '../ui/Modal';
 
 type Props = {
   rejected: boolean;
@@ -14,7 +14,6 @@ export function AccessCodeDialog({ rejected, onSubmit, onClose }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const id = useId();
   useEffect(() => inputRef.current?.focus(), []);
-  useEscapeKey(onClose);
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -22,16 +21,10 @@ export function AccessCodeDialog({ rejected, onSubmit, onClose }: Props) {
   }
 
   return (
-    <div className="overlay" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <form
-        className="dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={`${id}-title`}
-        onSubmit={submit}
-      >
+    <Modal className="overlay" label="Access code" onClose={onClose}>
+      <form className="dialog" onSubmit={submit}>
         <div className="dialog-head">
-          <h2 id={`${id}-title`}>
+          <h2>
             <KeyRound size={18} aria-hidden /> Access code
           </h2>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
@@ -71,6 +64,6 @@ export function AccessCodeDialog({ rejected, onSubmit, onClose }: Props) {
           </button>
         </div>
       </form>
-    </div>
+    </Modal>
   );
 }

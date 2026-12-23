@@ -59,7 +59,7 @@ import { DisplayPanel } from './DisplayPanel';
 import { VoicePanel } from './VoicePanel';
 import { ShortcutsDialog } from './ShortcutsDialog';
 import { useIdle } from './useIdle';
-import { useEscapeKey } from '../ui/useEscapeKey';
+import { Modal } from '../ui/Modal';
 import { useWakeLock } from './useWakeLock';
 import { useServerStatus } from '../setup/useServerStatus';
 import { loadJson, saveJson } from '../storage';
@@ -160,12 +160,11 @@ function MicHint({ voiceReady, onDismiss }: { voiceReady: boolean; onDismiss: ()
 function LeaveDialog({ onLeave, onStay }: { onLeave: () => void; onStay: () => void }) {
   const stayRef = useRef<HTMLButtonElement>(null);
   useEffect(() => stayRef.current?.focus(), []);
-  useEscapeKey(onStay);
   return (
-    <div className="overlay" onPointerDown={(e) => e.target === e.currentTarget && onStay()}>
-      <div className="dialog" role="alertdialog" aria-modal="true" aria-labelledby="leave-title">
+    <Modal className="overlay" role="alertdialog" label="Stop and leave?" onClose={onStay}>
+      <div className="dialog">
         <div className="dialog-head">
-          <h2 id="leave-title">Stop and leave?</h2>
+          <h2>Stop and leave?</h2>
         </div>
         <p className="muted small">This stops following your voice. Your place is kept.</p>
         <div className="dialog-actions">
@@ -177,7 +176,7 @@ function LeaveDialog({ onLeave, onStay }: { onLeave: () => void; onStay: () => v
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }
 
@@ -384,7 +383,9 @@ export function PresenterView({
   const keyHandlerRef = useRef<(e: KeyboardEvent) => void>(() => {});
   useEffect(() => {
     keyHandlerRef.current = (e: KeyboardEvent) => {
-      if (confirmLeave || e.metaKey || e.ctrlKey || e.altKey || isEditableTarget(e.target)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey || isEditableTarget(e.target)) return;
+      if (document.querySelector('dialog[open]')) return;
+      if (e.key === ' ' && e.target instanceof HTMLButtonElement) return;
       const actions: Record<string, () => void> = {
         ArrowDown: () => step(1),
         PageDown: () => step(1),
@@ -395,7 +396,7 @@ export function PresenterView({
         m: toggleMic,
         f: fullscreen.toggle,
         d: () => setShowDiagnostics((v) => !v),
-        '?': () => setShowShortcuts((v) => !v),
+        '?': () => setShowShortcuts(true),
         '+': () => changeFont(SETTINGS_LIMITS.fontSizePx.step),
         '=': () => changeFont(SETTINGS_LIMITS.fontSizePx.step),
         '-': () => changeFont(-SETTINGS_LIMITS.fontSizePx.step),
@@ -460,6 +461,11 @@ export function PresenterView({
       data-theme={theme}
       data-face={settings.typeface}
       data-idle={idle || undefined}
+      // A clicked button must not keep focus: Space would press it again (stopping the mic, say)
+      // instead of pausing.
+      onMouseDown={(e) => {
+        if ((e.target as Element).closest('button')) e.preventDefault();
+      }}
       style={
         {
           '--font-size': `${settings.fontSizePx}px`,

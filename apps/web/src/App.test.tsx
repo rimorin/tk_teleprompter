@@ -354,6 +354,41 @@ describe('App (presenter controls)', () => {
     await user.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog', { name: 'Keyboard shortcuts' })).not.toBeInTheDocument();
   });
+
+  it('Space presses a button reached with the keyboard', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /try the sample/i }));
+    await user.click(screen.getByRole('button', { name: /start presenting/i }));
+    screen.getByRole('button', { name: 'Settings' }).focus();
+    await user.keyboard(' ');
+    expect(screen.getByRole('dialog', { name: 'Settings' })).toBeInTheDocument();
+  });
+
+  it('Space still pauses after a button was clicked', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /try the sample/i }));
+    await user.click(screen.getByRole('button', { name: /start presenting/i }));
+    await user.click(screen.getByRole('button', { name: 'Settings' }));
+    await user.click(screen.getByRole('button', { name: 'Start simulation' }));
+    await user.click(screen.getByRole('button', { name: /^Next/ }));
+    await user.keyboard(' ');
+    expect(screen.getByRole('button', { name: 'Resume following' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Paragraph 2 of 6')).toBeInTheDocument();
+  });
+
+  it('ignores presenter keys while a panel is open', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: /try the sample/i }));
+    await user.click(screen.getByRole('button', { name: /start presenting/i }));
+    await user.click(screen.getByRole('button', { name: 'Settings' }));
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByLabelText('Paragraph 1 of 6')).toBeInTheDocument();
+    await user.keyboard('{Escape}{ArrowDown}');
+    expect(screen.getByLabelText('Paragraph 2 of 6')).toBeInTheDocument();
+  });
 });
 
 describe('App (simulated tracking)', () => {

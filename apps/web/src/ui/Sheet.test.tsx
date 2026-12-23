@@ -14,7 +14,7 @@ function swipe(fromY: number, toY: number, pointerType = 'touch') {
 
 it('closes on a swipe down on its header, not on a short or upward one, or a mouse drag', () => {
   const onClose = vi.fn();
-  render(
+  const { container } = render(
     <Sheet label="Settings" onClose={onClose}>
       Body
     </Sheet>,
@@ -23,7 +23,7 @@ it('closes on a swipe down on its header, not on a short or upward one, or a mou
   swipe(100, 20);
   swipe(100, 300, 'mouse');
   expect(onClose).not.toHaveBeenCalled();
-  expect(screen.getByRole('dialog').style.transform).toBe('');
+  expect(container.querySelector<HTMLElement>('.sheet')!.style.transform).toBe('');
   swipe(100, 200);
   expect(onClose).toHaveBeenCalledOnce();
 });

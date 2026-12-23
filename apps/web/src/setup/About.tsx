@@ -24,7 +24,7 @@ import {
   Smartphone,
   Sparkles,
 } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 /** How voice following works, as a left-to-right (phones: top-to-bottom) flow. */
 const FLOW: Array<{ icon: ReactNode; title: string; text: string }> = [
@@ -240,7 +240,7 @@ const TIPS: Array<{ icon: ReactNode; title: string; text: string }> = [
 
 /** A sample line for "Reading the screen", with the words split for the demo. */
 const DEMO_WORDS = 'Good morning, everyone, and thank you for being here today.'.split(' ');
-/** Where the demo rests when motion is reduced: the same moment as the presenter legend. */
+/** Where the demo ends (and stays when motion is reduced): the same moment as the legend. */
 const DEMO_REST = DEMO_WORDS.indexOf('being');
 /** Words shown as "being heard" just behind the next word. */
 const DEMO_HEARD = 3;
@@ -253,20 +253,26 @@ function prefersReducedMotion(): boolean {
   );
 }
 
-/** The sample line read aloud on a loop: faded, then tinted, then the boxed next word moves on. */
+/** The sample line read aloud once it is in view: faded, then tinted, then the boxed next word. */
 function ReadingDemo() {
   const [next, setNext] = useState(() => (prefersReducedMotion() ? DEMO_REST : 0));
+  const [seen, setSeen] = useState(false);
+  const lineRef = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
-    if (prefersReducedMotion()) return;
-    // A few steps past the end hold the finished line (about 1.5 s) before it starts again.
-    const id = setInterval(
-      () => setNext((n) => (n >= DEMO_WORDS.length + 2 ? 0 : n + 1)),
-      DEMO_STEP_MS,
-    );
-    return () => clearInterval(id);
+    if (typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => entry!.isIntersecting && setSeen(true), {
+      threshold: 1,
+    });
+    observer.observe(lineRef.current!);
+    return () => observer.disconnect();
   }, []);
+  useEffect(() => {
+    if (!seen || next >= DEMO_REST) return;
+    const id = setTimeout(() => setNext(next + 1), DEMO_STEP_MS);
+    return () => clearTimeout(id);
+  }, [seen, next]);
   return (
-    <p className="demo-line" aria-hidden>
+    <p ref={lineRef} className="demo-line" aria-hidden>
       {DEMO_WORDS.map((word, i) => (
         <span
           key={i}

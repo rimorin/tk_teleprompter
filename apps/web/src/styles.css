@@ -59,7 +59,7 @@
   --border-strong: #3a3a3a;
   --fg: #f5f5f5;
   --fg-muted: #a1a1a1;
-  --fg-spoken: #575757;
+  --fg-spoken: #666666;
   --fg-tentative: #b0b0b0; /* dimmer than unread text: no hue to tint with */
   --glow: rgba(255, 255, 255, 0.4);
   --accent: #ededed;
@@ -77,7 +77,7 @@
   --border-strong: #37376a;
   --fg: #ecebff;
   --fg-muted: #9b99c6;
-  --fg-spoken: #55537e;
+  --fg-spoken: #636188;
   --fg-tentative: #c4b5fd;
   --glow: rgba(167, 139, 250, 0.55);
   --accent: #a78bfa;
@@ -98,7 +98,7 @@
   --border-strong: #41382e;
   --fg: #f4ede4;
   --fg-muted: #a59a8c;
-  --fg-spoken: #5f574d;
+  --fg-spoken: #6d655c;
   --fg-tentative: #e3b97c;
   --glow: rgba(255, 176, 77, 0.5);
   --accent: #f5a64a;
@@ -116,7 +116,7 @@
   --border-strong: #2a4a4f;
   --fg: #e6f4f3;
   --fg-muted: #8fb1b0;
-  --fg-spoken: #4a6a6b;
+  --fg-spoken: #517071;
   --fg-tentative: #9ee6f2;
   --glow: rgba(92, 207, 230, 0.5);
   --accent: #5ccfe6;
@@ -139,7 +139,7 @@
   --border-strong: #c3c9d3;
   --fg: #0f1218;
   --fg-muted: #5a6170;
-  --fg-spoken: #a2a8b3;
+  --fg-spoken: #828790;
   --fg-tentative: #4f6ea8;
   --glow: rgba(37, 87, 214, 0.25);
   --accent: #2557d6;
@@ -413,12 +413,12 @@ select {
     color 0.15s;
 }
 .segment[data-checked] > span {
-  background: var(--bg-elev);
-  color: var(--fg);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  background: var(--accent);
+  color: var(--accent-fg);
 }
 .segment input:focus-visible + span {
   outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .face-sans {
   font-family: var(--font-sans);
@@ -537,6 +537,20 @@ input[type='range']::-moz-range-thumb {
 }
 
 /* ------------------------------------------------------------------ Sheet & dialog */
+
+/* The dialog element fills the screen and is its own backdrop; the panel sits inside. */
+.modal {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.modal::backdrop {
+  background: none;
+}
 
 .sheet-backdrop {
   position: fixed;
