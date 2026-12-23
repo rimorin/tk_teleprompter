@@ -10,6 +10,7 @@ import {
 import type { TrackingStatus, TranscriptEvent } from '../types';
 import { alignPhrase, type AlignmentCandidate } from './align';
 import { positionOf, type MatchContext } from './context';
+import type { MeaningBelief } from './meaning';
 import {
   initialOutlineState,
   tentativeOutlineBullet,
@@ -21,9 +22,10 @@ export type MatchDecision = {
   /**
    * local: ordinary forward progress · hold: speech matched text at/behind the cursor (re-read) ·
    * far-pending: distinctive distant match awaiting agreement · far: controlled forward jump ·
-   * none: no acceptable match · outline: following an outline bullet by bullet.
+   * none: no acceptable match · outline: following an outline bullet by bullet · meaning: reworded
+   * speech recognized by its meaning.
    */
-  kind: 'local' | 'hold' | 'far-pending' | 'far' | 'none' | 'outline';
+  kind: 'local' | 'hold' | 'far-pending' | 'far' | 'none' | 'outline' | 'meaning';
   phrase: string[];
   tokenId: number | null;
   score: number | null;
@@ -67,6 +69,8 @@ export type TrackingState = {
    * (null in prose). The cursor sits just before the current bullet's line.
    */
   outline: { run: number; state: OutlineState } | null;
+  /** Evidence from the meaning model since word matching got stuck (null = none yet). */
+  meaning: MeaningBelief | null;
   lastDecision: MatchDecision | null;
 };
 
@@ -86,6 +90,7 @@ export function initialTrackingState(): TrackingState {
     jumpSuggestion: null,
     resyncing: false,
     outline: null,
+    meaning: null,
     lastDecision: null,
   };
 }
@@ -113,6 +118,7 @@ export function update(
       watermark: START_WATERMARK,
       finalIndexAtLastMatch: 0,
       resyncing: state.sessionId !== null,
+      meaning: null,
     };
   }
   const { buffer, change } = applyTranscriptEvent(base.transcript, ev);

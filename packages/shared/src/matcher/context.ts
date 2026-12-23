@@ -1,4 +1,5 @@
 import { findOutlineBullets } from '../outline';
+import { findSentences, type Sentence } from '../sentences';
 import type { ParsedScript } from '../types';
 import { DEFAULT_MATCHER_CONFIG, type MatcherConfig } from './config';
 import { createOutlineContext, type OutlineContext } from './outline';
@@ -37,6 +38,8 @@ export type MatchContext = {
   /** Spoken word -> substitution cost per distinct key id (-1 = not computed yet). */
   wordCosts: Map<string, Float32Array>;
   outlines: OutlineRun[];
+  /** The prose between outlines, sentence by sentence. */
+  sentences: Sentence[];
 };
 
 function wordKey(word: string): string {
@@ -79,6 +82,7 @@ export function createMatchContext(
     return ids.get(id)!;
   });
 
+  const outlines = outlineRuns(script, config);
   return {
     config,
     keyIds,
@@ -93,7 +97,8 @@ export function createMatchContext(
     idf,
     fillers: new Set(config.fillerWords.map(wordKey)),
     fuzzyCache: new Map(),
-    outlines: outlineRuns(script, config),
+    outlines,
+    sentences: findSentences(script, outlines),
   };
 }
 

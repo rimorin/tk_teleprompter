@@ -93,6 +93,35 @@ export type MatcherConfig = {
     /** Spoken words with no keyword of the current or a later bullet before status is 'uncertain'. */
     uncertainAfterWords: number;
   };
+  /**
+   * Following reworded speech by meaning (see meaning.ts): a belief over an aside and the sentences
+   * from the current one onward, updated with each answer from the model.
+   */
+  meaning: {
+    /** Lengths of the latest speech to ask about; the shortest is how long matching must be stuck. */
+    windowWords: readonly number[];
+    /** Fewer sentences than this can't show how alike unrelated ones are, so the model isn't used. */
+    minSentences: number;
+    /** How many sentences ahead can be reached, plus one more per `wordsPerReach` unmatched words. */
+    reachSentences: number;
+    wordsPerReach: number;
+    /** Per word: probability that an aside starts, and that one goes on. */
+    asideStarts: number;
+    asideStays: number;
+    /** Per word: probability of moving on to the next sentence, and to the one after. */
+    next: number;
+    afterNext: number;
+    /** Closeness score an aside counts as; a sentence must beat it to be moved to. */
+    asideScore: number;
+    evidenceWeight: number;
+    /**
+     * Move to the furthest sentence the speaker has reached with at least this probability. That is
+     * for the next sentence; the doubt allowed shrinks with the square of the distance.
+     */
+    commitProbability: number;
+    /** An answer counts once per word heard since the last one, up to this many. */
+    maxWordsPerAnswer: number;
+  };
 };
 
 export const DEFAULT_MATCHER_CONFIG: MatcherConfig = {
@@ -212,5 +241,19 @@ export const DEFAULT_MATCHER_CONFIG: MatcherConfig = {
       'want', 'let', 'lets', 'one', 'other', 'every', 'even', 'still', 'too', 'much', 'many',
       'here', 'our', 'were', 'am', 'im', 'it', 'okay', 'right', 'yeah', 'yes', 'great', 'good',
     ],
+  },
+  meaning: {
+    windowWords: [5, 8, 12],
+    minSentences: 5,
+    reachSentences: 2,
+    wordsPerReach: 12,
+    asideStarts: 0.05,
+    asideStays: 0.9,
+    next: 0.1,
+    afterNext: 0.02,
+    asideScore: 0.7,
+    evidenceWeight: 1,
+    commitProbability: 0.94,
+    maxWordsPerAnswer: 4,
   },
 };
