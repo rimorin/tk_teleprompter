@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { planScroll, type ScrollPlanInput } from './scrollController';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { planScroll, ScrollAnimator, type ScrollPlanInput } from './scrollController';
 
 const base: ScrollPlanInput = {
   targetCenter: 1000,
@@ -32,5 +32,43 @@ describe('planScroll', () => {
 
   it('forces a re-center when the dead band is zero', () => {
     expect(planScroll({ ...base, targetCenter: 1010, deadbandLines: 0 })).toBe(810);
+  });
+});
+
+describe('ScrollAnimator', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** How far the element moves in each of the next frames. */
+  function steps(el: HTMLElement, frames: number): number[] {
+    return Array.from({ length: frames }, () => {
+      const before = el.scrollTop;
+      vi.advanceTimersToNextFrame();
+      return el.scrollTop - before;
+    });
+  }
+
+  it('starts gently, never overshoots and settles on the target', () => {
+    const el = document.createElement('div');
+    new ScrollAnimator(el).scrollTo(45, false);
+    const moves = steps(el, 60);
+    const fastest = moves.indexOf(Math.max(...moves));
+    expect(fastest).toBeGreaterThan(2);
+    expect(moves[0]).toBeLessThan(moves[fastest]! / 2);
+    expect(Math.min(...moves)).toBeGreaterThanOrEqual(0);
+    expect(el.scrollTop).toBe(45);
+  });
+
+  it('keeps its speed when the target moves on', () => {
+    const el = document.createElement('div');
+    const animator = new ScrollAnimator(el);
+    animator.scrollTo(45, false);
+    const before = steps(el, 6).at(-1)!;
+    animator.scrollTo(90, false);
+    expect(steps(el, 1)[0]).toBeGreaterThanOrEqual(before);
   });
 });

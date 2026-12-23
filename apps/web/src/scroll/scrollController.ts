@@ -13,8 +13,8 @@ export type ScrollPlanInput = {
 
 /** Moves under 0.6 lines don't scroll. */
 export const SCROLL_DEADBAND_LINES = 0.6;
-/** Time constant for the exponential ease toward the target. */
-const SCROLL_TAU_MS = 160;
+/** Spring stiffness (per ms): a one-line move is 95% done in about 0.4 s. */
+const SPRING_RATE = 1 / 80;
 
 /**
  * Decide where to scroll so the target line sits on the reading zone. Returns null when the
@@ -32,12 +32,15 @@ export function planScroll(input: ScrollPlanInput): number | null {
 }
 
 /**
- * Eases an element's scrollTop toward a target using requestAnimationFrame. Tracks its own
+ * Moves an element's scrollTop toward a target with a spring that doesn't bounce (critically
+ * damped): it starts gently and keeps its speed when the target moves on. Tracks its own
  * floating-point position so rounding by the browser can't stall the animation.
  */
 export class ScrollAnimator {
   private target: number | null = null;
   private pos = 0;
+  /** Pixels per ms. */
+  private velocity = 0;
   private frame: number | null = null;
   private lastTime = 0;
 
@@ -51,6 +54,7 @@ export class ScrollAnimator {
     }
     if (this.frame === null) {
       this.pos = this.el.scrollTop;
+      this.velocity = 0;
       this.lastTime = performance.now();
       this.frame = requestAnimationFrame(this.step);
     }
@@ -74,7 +78,10 @@ export class ScrollAnimator {
       this.target = null;
       return;
     }
-    this.pos += diff * (1 - Math.exp(-dt / SCROLL_TAU_MS));
+    const pull = this.velocity - SPRING_RATE * diff;
+    const decay = Math.exp(-SPRING_RATE * dt);
+    this.pos = this.target + (pull * dt - diff) * decay;
+    this.velocity = (this.velocity - SPRING_RATE * pull * dt) * decay;
     this.el.scrollTop = this.pos;
     this.frame = requestAnimationFrame(this.step);
   };
