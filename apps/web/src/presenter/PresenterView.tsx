@@ -67,6 +67,7 @@ import { loadJson, saveJson } from '../storage';
 import { ScriptDisplay } from './ScriptDisplay';
 import { SessionTimer } from './SessionTimer';
 import { StatusPill, type Source } from './StatusPill';
+import { TalkSummary } from './TalkSummary';
 
 type Props = {
   script: ParsedScript;
@@ -414,6 +415,7 @@ export function PresenterView({
   const reconnecting = micOn && live.phase === 'reconnecting';
   const paused = tracking.status === 'paused';
   const timerRunning = active && !connecting && !paused && tracking.status !== 'idle';
+  const talkTimeRef = useRef(0);
   // A stray touch mustn't move the place mid-talk (it never moves back on its own), so tapping a
   // word works only when the speaker needs it: mic off, paused, or the app waiting for them.
   const tapToJump = !active || tracking.status !== 'tracking';
@@ -501,7 +503,7 @@ export function PresenterView({
           reconnecting={reconnecting}
         />
         <div className="strip-end">
-          <SessionTimer running={timerRunning} stopped={!active} />
+          <SessionTimer running={timerRunning} stopped={!active} elapsedRef={talkTimeRef} />
           <span
             className="para-count"
             aria-label={`${bullets.length ? 'Section' : 'Paragraph'} ${sectionIndex + 1} of ${secs.length}`}
@@ -530,6 +532,7 @@ export function PresenterView({
             <div className="end-mark" data-finished={finished || undefined}>
               End of script
             </div>
+            {finished && <TalkSummary script={script} getElapsed={() => talkTimeRef.current} />}
           </div>
         </div>
         {showDiagnostics && <DiagnosticsPanel state={tracking} getMetrics={live.getMetrics} />}

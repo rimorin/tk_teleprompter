@@ -33,6 +33,7 @@ import type { Theme } from '../settings';
 import { ACCEPTED_FILE_TYPES, checkScriptLength, ImportError, readScriptFile } from './importFile';
 import { loadAccessCode, saveAccessCode } from '../live/accessCode';
 import { describeProvider, loadProviderChoice, resolveProvider } from '../live/asrProvider';
+import { ReadingDemo } from './ReadingDemo';
 import { useServerStatus, type ServerStatus } from './useServerStatus';
 import { About } from './About';
 import { Sheet } from '../ui/Sheet';
@@ -477,6 +478,7 @@ export function SetupView({
                   <Sparkles size={15} aria-hidden /> Try the sample
                 </button>
               </div>
+              <ReadingDemo />
               <ol className="how-steps">
                 <li>Paste or upload your script</li>
                 <li>Tap Start presenting</li>

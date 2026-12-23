@@ -24,7 +24,8 @@ import {
   Smartphone,
   Sparkles,
 } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { ReadingDemo } from './ReadingDemo';
 
 /** How voice following works, as a left-to-right (phones: top-to-bottom) flow. */
 const FLOW: Array<{ icon: ReactNode; title: string; text: string }> = [
@@ -237,61 +238,6 @@ const TIPS: Array<{ icon: ReactNode; title: string; text: string }> = [
     text: 'Press ? for keyboard shortcuts. Presenter clickers work too.',
   },
 ];
-
-/** A sample line for "Reading the screen", with the words split for the demo. */
-const DEMO_WORDS = 'Good morning, everyone, and thank you for being here today.'.split(' ');
-/** Where the demo ends (and stays when motion is reduced): the same moment as the legend. */
-const DEMO_REST = DEMO_WORDS.indexOf('being');
-/** Words shown as "being heard" just behind the next word. */
-const DEMO_HEARD = 3;
-const DEMO_STEP_MS = 520;
-
-function prefersReducedMotion(): boolean {
-  return (
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-}
-
-/** The sample line read aloud once it is in view: faded, then tinted, then the boxed next word. */
-function ReadingDemo() {
-  const [next, setNext] = useState(() => (prefersReducedMotion() ? DEMO_REST : 0));
-  const [seen, setSeen] = useState(false);
-  const lineRef = useRef<HTMLParagraphElement>(null);
-  useEffect(() => {
-    if (typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(([entry]) => entry!.isIntersecting && setSeen(true), {
-      threshold: 1,
-    });
-    observer.observe(lineRef.current!);
-    return () => observer.disconnect();
-  }, []);
-  useEffect(() => {
-    if (!seen || next >= DEMO_REST) return;
-    const id = setTimeout(() => setNext(next + 1), DEMO_STEP_MS);
-    return () => clearTimeout(id);
-  }, [seen, next]);
-  return (
-    <p ref={lineRef} className="demo-line" aria-hidden>
-      {DEMO_WORDS.map((word, i) => (
-        <span
-          key={i}
-          className={
-            i === next
-              ? 'demo-next'
-              : i < next - DEMO_HEARD
-                ? 'demo-spoken'
-                : i < next
-                  ? 'demo-heard'
-                  : undefined
-          }
-        >
-          {word}
-        </span>
-      )).flatMap((el, i) => (i ? [' ', el] : [el]))}
-    </p>
-  );
-}
 
 /** Why the app exists and how it works, in plain words for speakers. */
 export function About() {

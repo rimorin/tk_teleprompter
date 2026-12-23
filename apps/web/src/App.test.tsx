@@ -391,6 +391,44 @@ describe('App (presenter controls)', () => {
   });
 });
 
+describe('App (changing screens)', () => {
+  const startViewTransition = vi.fn((update: () => void) => update());
+  beforeEach(() => {
+    window.localStorage.setItem('teleprompter.script.v1', JSON.stringify('Hello there.'));
+    startViewTransition.mockClear();
+    Object.assign(document, { startViewTransition });
+  });
+  afterEach(() => {
+    Reflect.deleteProperty(document, 'startViewTransition');
+    vi.unstubAllGlobals();
+  });
+
+  it('animates into the presenter and back', () => {
+    render(<App />);
+    // The browser pictures the new screen as soon as the update returns.
+    startViewTransition.mockImplementationOnce((update) => {
+      update();
+      expect(document.querySelector('.presenter')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /start presenting/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to setup' }));
+    expect(document.querySelector('.presenter')).not.toBeInTheDocument();
+    expect(startViewTransition).toHaveBeenCalledTimes(2);
+  });
+
+  it('changes at once when motion is reduced', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /start presenting/i }));
+    expect(document.querySelector('.presenter')).toBeInTheDocument();
+    expect(startViewTransition).not.toHaveBeenCalled();
+  });
+});
+
 describe('App (simulated tracking)', () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -427,6 +465,28 @@ describe('App (simulated tracking)', () => {
     expect(Number((spoken[0] as HTMLElement).dataset.tid)).toBe(0);
     expect(spoken.length).toBe(lastSpoken + 1);
     expect(screen.getByText('Good', { selector: '[data-tid]' }).className).toContain('spoken');
+  });
+
+  it('sums up the talk once the script is finished, but not when it was only paged through', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'Date'] });
+    window.localStorage.setItem(
+      'teleprompter.script.v1',
+      JSON.stringify('Good morning everyone.\n\nThat is all I have.'),
+    );
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /start presenting/i }));
+    fireEvent.click(screen.getByText('have.'));
+    fireEvent.click(screen.getByRole('button', { name: 'Next paragraph' }));
+    expect(screen.queryByText(/talk time/)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('Good'));
+    startSimulation();
+    act(() => vi.advanceTimersByTime(2_000));
+    expect(screen.queryByText(/talk time/)).not.toBeInTheDocument();
+    // In steps, so the timer's ticks render as they do on a real clock.
+    for (let i = 0; i < 16; i++) act(() => vi.advanceTimersByTime(500));
+    const summary = screen.getByText('talk time · 8 words').parentElement!;
+    expect(summary).toHaveTextContent(/^0:0[3-9]/);
   });
 
   it('offers a jump when the speaker skips ahead, and a tap moves there', async () => {

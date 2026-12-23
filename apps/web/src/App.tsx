@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
 import {
   initialTrackingState,
   parseScript,
@@ -7,6 +8,7 @@ import {
   type TrackingState,
 } from '@teleprompter/shared';
 import { PresenterView } from './presenter/PresenterView';
+import { prefersReducedMotion } from './scroll/useAutoScroll';
 import { SetupView } from './setup/SetupView';
 import { loadSettings, saveSettings, type PresenterSettings } from './settings';
 import { loadJson, saveJson } from './storage';
@@ -23,6 +25,12 @@ function loadPlace(script: ParsedScript): TrackingState {
   const place = loadJson<SavedPlace | null>(PLACE_KEY);
   const state = initialTrackingState();
   return place?.tokens === script.tokens.length ? reposition(state, place.tokenId + 1) : state;
+}
+
+/** Animates `update` from one screen to the other where the browser can (see styles.css). */
+function changeScreen(update: () => void) {
+  if (!document.startViewTransition || prefersReducedMotion()) update();
+  else document.startViewTransition(() => flushSync(update));
 }
 
 export function App() {
@@ -81,10 +89,12 @@ export function App() {
         onSettingsChange={setSettings}
         tracking={tracking}
         setTracking={setTracking}
-        onExit={() => {
-          setNotice(null);
-          setView('setup');
-        }}
+        onExit={() =>
+          changeScreen(() => {
+            setNotice(null);
+            setView('setup');
+          })
+        }
         notice={notice}
         onDismissNotice={() => setNotice(null)}
       />
@@ -95,9 +105,9 @@ export function App() {
       <SetupView
         text={text}
         onTextChange={setText}
-        onPresent={present}
+        onPresent={() => changeScreen(present)}
         resumeParagraph={resumeToken ? resumeToken.paragraphId + 1 : null}
-        onResume={() => setView('presenter')}
+        onResume={() => changeScreen(() => setView('presenter'))}
         theme={settings.theme}
         onThemeChange={(theme) => setSettings((s) => ({ ...s, theme }))}
       />

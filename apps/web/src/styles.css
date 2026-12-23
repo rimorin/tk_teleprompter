@@ -1633,6 +1633,10 @@ input[type='range']::-moz-range-thumb {
 .empty-state .doc-private {
   margin-top: 1.5rem;
 }
+.empty-state .demo-line {
+  margin-bottom: 1rem;
+  font-size: 1.1rem;
+}
 .how-steps {
   display: grid;
   gap: 0.35rem;
@@ -1935,6 +1939,52 @@ input[type='range']::-moz-range-thumb {
   }
 }
 
+/* ------------------------------------------------------------------ Changing screens */
+
+/* The old screen clears first, so the two texts never overlap; then the script and top strip slide
+   in (see changeScreen). On phones the start bar turns into the dock. */
+.dock {
+  view-transition-name: controls;
+}
+@media (max-width: 899.98px) {
+  .start-bar {
+    view-transition-name: controls;
+  }
+}
+.topstrip {
+  view-transition-name: strip;
+}
+.viewport {
+  view-transition-name: script;
+}
+::view-transition-group(*) {
+  /* Safari keeps blurring where the old screen's glass was. */
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  animation-duration: 0.35s;
+  animation-timing-function: var(--ease);
+}
+::view-transition-old(*) {
+  animation-duration: 0.1s;
+}
+::view-transition-new(*) {
+  animation-duration: 0.25s;
+  animation-delay: 0.1s;
+}
+::view-transition-new(*):only-child {
+  --from: 32px;
+  animation-name: slide-in;
+}
+::view-transition-new(strip):only-child {
+  --from: -32px;
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--from));
+  }
+}
+
 /* ------------------------------------------------------------------ Presenter (phone first) */
 
 .presenter {
@@ -2134,6 +2184,25 @@ input[type='range']::-moz-range-thumb {
 }
 .mic-btn[data-live] .mic-ring {
   display: block;
+}
+/* The moment it starts listening, a ring opens out once: go ahead and speak. */
+.mic-btn[data-live]:not([data-connecting])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--live);
+  border-radius: 50%;
+  opacity: 0;
+  animation: open-out 0.8s var(--ease);
+  pointer-events: none;
+}
+@keyframes open-out {
+  from {
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.1);
+  }
 }
 @media (hover: hover) {
   .dock-btn:hover:not(:disabled) {
@@ -2513,6 +2582,24 @@ input[type='range']::-moz-range-thumb {
 .end-mark[data-finished] {
   color: var(--ok);
 }
+.talk-summary {
+  --from: 16px;
+  display: grid;
+  gap: 0.4rem;
+  margin: 1.25rem 0 0;
+  text-align: center;
+  font-family: var(--font-ui);
+  animation: slide-in 0.6s var(--ease);
+}
+.talk-summary strong {
+  font-size: 1.6em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.talk-summary span {
+  font-size: 0.95rem;
+  color: var(--fg-muted);
+}
 
 /* Toasts sit just above the dock. */
 .toasts {
@@ -2550,6 +2637,12 @@ input[type='range']::-moz-range-thumb {
 .toast.error > svg {
   color: var(--error);
   flex: none;
+}
+/* These can come up with the presenter: they wait for the screen change, which draws the script on
+   top of them. (Naming .toasts instead would turn off their glass in Safari.) */
+.toast:is(.hint, [role='note']) {
+  animation-delay: 0.35s;
+  animation-fill-mode: backwards;
 }
 /* First-use tip, pointing down at the microphone in the middle of the dock. */
 .toast.hint {

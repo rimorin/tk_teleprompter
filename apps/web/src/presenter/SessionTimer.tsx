@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import { RotateCcw } from 'lucide-react';
 
 /** m:ss, or h:mm:ss past the hour. */
@@ -10,9 +10,19 @@ export function formatElapsed(ms: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
 }
 
+type SessionTimerProps = {
+  running: boolean;
+  stopped: boolean;
+  /** Kept at the talk time in ms, for others to read without re-rendering as it ticks. */
+  elapsedRef: RefObject<number>;
+};
+
 /** Talk time. Ticks on its own so the script doesn't re-render every second. */
-export function SessionTimer({ running, stopped }: { running: boolean; stopped: boolean }) {
+export function SessionTimer({ running, stopped, elapsedRef }: SessionTimerProps) {
   const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    elapsedRef.current = elapsed;
+  }, [elapsed, elapsedRef]);
 
   useEffect(() => {
     if (!running) return;
