@@ -242,7 +242,7 @@ The script follows you. To jump somewhere yourself, pause and tap any word.
 <tr>
 <td align="center"><img src="docs/images/setup-phone.png" width="240" alt="Setup screen on a phone with the script editor and a Start presenting button." /><br /><sub>Add your script</sub></td>
 <td align="center"><img src="docs/images/presenter-phone.png" width="240" alt="Presenter view on a phone following along, with a large stop button in the bottom dock." /><br /><sub>Present hands-free</sub></td>
-<td align="center"><img src="docs/images/settings-phone.png" width="240" alt="Settings sheet on a phone with the speech service choice (Standard or Fastest) above the theme picker." /><br /><sub>Choose your speech service and look</sub></td>
+<td align="center"><img src="docs/images/settings-phone.png" width="240" alt="Settings sheet on a phone with the text size slider above the theme picker." /><br /><sub>Set the text size and look</sub></td>
 </tr>
 </table>
 
