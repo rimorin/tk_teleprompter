@@ -1,38 +1,35 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /**
- * Mouse/trackpad devices, and short screens (a phone held sideways), where the controls would
- * hide most of the script. There a tap reveals them: while following, taps don't move the place.
- */
-function fadesControls(): boolean {
-  return (
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(hover: hover) and (pointer: fine), (max-height: 500px)').matches
-  );
-}
-
-/**
- * True after `ms` without pointer or keyboard activity, while `enabled`, on devices where the
- * controls fade. Used to fade the presenter controls out of the way during a session.
+ * True after `ms` without pointer or keyboard activity, while `enabled`. Used to clear the
+ * presenter controls out of the way during a session; styles.css decides which ones go.
  */
 export function useIdle(enabled: boolean, ms = 3000): boolean {
   const [idle, setIdle] = useState(false);
-  const on = enabled && fadesControls();
+  const pointerRef = useRef('');
   useEffect(() => {
-    if (!on) return;
-    let timer = setTimeout(() => setIdle(true), ms);
+    let timer: ReturnType<typeof setTimeout>;
     const wake = () => {
       setIdle(false);
       clearTimeout(timer);
-      timer = setTimeout(() => setIdle(true), ms);
+      if (enabled) timer = setTimeout(() => setIdle(true), ms);
     };
-    const events = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
+    wake();
+    // Safari reports a move under a still pointer when the controls slide away from it.
+    const onMove = (e: PointerEvent) => {
+      const at = `${e.clientX},${e.clientY}`;
+      if (at === pointerRef.current) return;
+      pointerRef.current = at;
+      wake();
+    };
+    const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
+    window.addEventListener('pointermove', onMove, { passive: true });
     for (const e of events) window.addEventListener(e, wake, { passive: true });
     return () => {
       clearTimeout(timer);
+      window.removeEventListener('pointermove', onMove);
       for (const e of events) window.removeEventListener(e, wake);
-      setIdle(false);
     };
-  }, [on, ms]);
-  return on && idle;
+  }, [enabled, ms]);
+  return enabled && idle;
 }

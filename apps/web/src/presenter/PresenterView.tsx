@@ -423,7 +423,7 @@ export function PresenterView({
     tracking.jumpSuggestion > (tracking.confirmedTokenId ?? -1)
       ? tracking.jumpSuggestion
       : null;
-  // Fade controls away (mouse devices only) while tracking runs normally. Anything needing
+  // Clear controls away while tracking runs normally. Anything needing
   // attention — paused, lost place, disconnected, errors — keeps them visible.
   const idle = useIdle(
     active &&
@@ -435,6 +435,8 @@ export function PresenterView({
       !live.error &&
       jumpTarget === null,
   );
+  /** The current press brought the controls back: it must not also press one of them. */
+  const wokeRef = useRef(false);
   // The ring around the mic follows your voice level: you can see it hears you. It rests while
   // the controls are faded away.
   const micBtnRef = useRef<HTMLButtonElement>(null);
@@ -465,6 +467,10 @@ export function PresenterView({
       // instead of pausing.
       onMouseDown={(e) => {
         if ((e.target as Element).closest('button')) e.preventDefault();
+      }}
+      onPointerDownCapture={() => (wokeRef.current = idle)}
+      onClickCapture={(e) => {
+        if (wokeRef.current && e.detail > 0) e.stopPropagation();
       }}
       style={
         {

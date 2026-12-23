@@ -2065,6 +2065,7 @@ input[type='range']::-moz-range-thumb {
   border-radius: 24px;
   box-shadow: var(--chrome-shadow);
   font-family: var(--font-ui);
+  transform-origin: bottom;
   transition:
     opacity 0.35s var(--ease),
     transform 0.35s var(--ease);
@@ -2126,11 +2127,11 @@ input[type='range']::-moz-range-thumb {
   box-shadow: 0 0 calc(4px + var(--level, 0) * 22px)
     color-mix(in srgb, var(--live) 70%, transparent);
   pointer-events: none;
-}
   /* Glides between readings (LEVEL_READINGS_PER_SECOND). */
   transition:
     transform 70ms linear,
     opacity 70ms linear;
+}
 .mic-btn[data-live] .mic-ring {
   display: block;
 }
@@ -2143,22 +2144,56 @@ input[type='range']::-moz-range-thumb {
   }
 }
 
-/* Mouse devices and short screens: controls fade while tracking runs smoothly (see useIdle). */
-.presenter[data-idle] .topstrip:not(:has(:focus-visible)) {
+/* While tracking runs smoothly (see useIdle) the dock sinks into a small glowing line: the mic is
+   live, and a tap brings the controls back. */
+.presenter::after {
+  content: '';
+  position: absolute;
+  bottom: calc(6px + var(--safe-bottom));
+  left: calc(50% - 22px);
+  z-index: 9;
+  width: 44px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--live);
+  box-shadow: 0 0 14px 1px color-mix(in srgb, var(--live) 65%, transparent);
   opacity: 0;
-  transform: translateY(calc(-100% - 8px - var(--safe-top)));
+  transform: scaleX(2.6);
+  transition:
+    opacity 0.15s,
+    transform 0.35s var(--ease);
+  pointer-events: none;
+}
+.presenter[data-idle]::after {
+  opacity: 0.85;
+  transform: none;
+  transition:
+    opacity 0.4s 0.2s,
+    transform 0.55s 0.1s var(--ease);
 }
 .presenter[data-idle] .dock:not(:has(:focus-visible)) {
   opacity: 0;
-  transform: translateY(calc(100% + 16px + var(--safe-bottom)));
+  transform: translateY(55%) scale(0.86);
+  transition-duration: 0.45s;
+  pointer-events: none;
 }
 .presenter[data-idle] {
   cursor: none;
 }
-/* With the controls away, the script uses the edges they kept faded. */
+/* The script eases into the room the controls leave. */
 .presenter[data-idle] .scroller {
-  --fade-top: var(--safe-top);
-  --fade-bottom: var(--safe-bottom);
+  --fade-bottom: calc(var(--safe-bottom) + 26px);
+}
+/* Mouse devices and short screens: the top strip goes too. Upright phones keep the status. */
+@media ((hover: hover) and (pointer: fine)) or (max-height: 500px) {
+  .presenter[data-idle] .topstrip:not(:has(:focus-visible)) {
+    opacity: 0;
+    transform: translateY(calc(-100% - 8px - var(--safe-top)));
+    pointer-events: none;
+  }
+  .presenter[data-idle] .scroller {
+    --fade-top: var(--safe-top);
+  }
 }
 
 /* Status indicator */
@@ -2244,6 +2279,18 @@ input[type='range']::-moz-range-thumb {
   }
 }
 
+/* Registered as lengths so they can ease (see .scroller). */
+@property --fade-top {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-bottom {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 /* Script viewport: full screen behind the strip and dock. */
 .viewport {
   position: absolute;
@@ -2270,6 +2317,9 @@ input[type='range']::-moz-range-thumb {
   );
   -webkit-mask-image: var(--fade);
   mask-image: var(--fade);
+  transition:
+    --fade-top 0.45s var(--ease),
+    --fade-bottom 0.45s var(--ease);
 }
 .reading-zone {
   position: absolute;
@@ -2337,6 +2387,9 @@ input[type='range']::-moz-range-thumb {
   margin: 0 0 0.85em;
   white-space: pre-wrap;
   overflow-wrap: break-word;
+  /* Without this, Safari reworks the whole script on every frame of a fading word. */
+  contain: layout;
+  position: relative; /* words are measured from their paragraph (see useFocusMarker) */
 }
 .script[data-tappable] .para {
   cursor: pointer;
@@ -2387,9 +2440,6 @@ input[type='range']::-moz-range-thumb {
   will-change: transform;
 }
 .focus-marker::after {
-  /* Without this, Safari reworks the whole script on every frame of a fading word. */
-  contain: layout;
-  position: relative; /* words are measured from their paragraph (see useFocusMarker) */
   content: '';
   position: absolute;
   left: 0.14em;
@@ -2648,7 +2698,7 @@ input[type='range']::-moz-range-thumb {
     top: 0;
   }
   .presenter[data-idle] .dock:not(:has(:focus-visible)) {
-    transform: translate(50%, calc(100% + 24px));
+    transform: translate(50%, 55%) scale(0.86);
   }
   .toasts {
     bottom: calc(var(--dock-h) + var(--safe-bottom) + 32px);
