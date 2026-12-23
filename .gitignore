@@ -4,3 +4,5 @@ dist
 *.log
 .DS_Store
 coverage
+# Downloaded by apps/web/scripts/fetch-model.js.
+apps/web/src/meaning/model

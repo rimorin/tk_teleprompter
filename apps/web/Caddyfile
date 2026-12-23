@@ -47,7 +47,9 @@
 		header / Cache-Control "no-cache"
 		header /index.html Cache-Control "no-cache"
 		try_files {path} /index.html
-		file_server
+		file_server {
+			precompressed gzip
+		}
 	}
 
 	header {
@@ -57,6 +59,6 @@
 		X-Frame-Options DENY
 		Permissions-Policy "microphone=(self), camera=(), geolocation=()"
 		Strict-Transport-Security "max-age=31536000"
-		Content-Security-Policy "default-src 'self'; connect-src 'self' wss://{host} {$CSP_CONNECT_SRC:}; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		Content-Security-Policy "default-src 'self'; connect-src 'self' wss://{host} {$CSP_CONNECT_SRC:}; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
 	}
 }
