@@ -43,6 +43,9 @@ type Props = {
   text: string;
   onTextChange: (text: string) => void;
   onPresent: () => void;
+  /** Number of the paragraph the speaker stopped in, or null to start from the beginning. */
+  resumeParagraph: number | null;
+  onResume: () => void;
   theme: Theme;
   onThemeChange: (theme: Theme) => void;
 };
@@ -92,7 +95,15 @@ const VOICE_STATUS: Record<ServerStatus, { icon: React.ReactNode; detail: string
   },
 };
 
-export function SetupView({ text, onTextChange, onPresent, theme, onThemeChange }: Props) {
+export function SetupView({
+  text,
+  onTextChange,
+  onPresent,
+  resumeParagraph,
+  onResume,
+  theme,
+  onThemeChange,
+}: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [importError, setImportError] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
@@ -140,12 +151,11 @@ export function SetupView({ text, onTextChange, onPresent, theme, onThemeChange 
   const chipLabel = needsCode
     ? 'Access code needed'
     : serverStatus === 'ready'
-      ? choice
-        ? `Voice ready · ${choice.label}`
-        : 'Voice ready'
+      ? 'Voice ready'
       : serverStatus === 'checking'
         ? 'Checking voice…'
         : 'Voice unavailable';
+  const chipChoice = !needsCode && serverStatus === 'ready' ? choice?.label : undefined;
 
   async function importFile(file: File | undefined) {
     if (!file) return;
@@ -248,20 +258,31 @@ export function SetupView({ text, onTextChange, onPresent, theme, onThemeChange 
         </div>
       </header>
 
-      {/* The one main action: top right on larger screens, a bar within thumb reach on phones. */}
-      <div className="start-bar">
-        <button
-          type="button"
-          className="btn primary large"
-          onClick={onPresent}
-          disabled={!canPresent}
-        >
-          <Play size={18} aria-hidden fill="currentColor" /> Start presenting
-        </button>
-        {!canPresent && !lengthError && (
-          <p className="muted small center start-hint">Add a script to start.</p>
-        )}
-      </div>
+      {/* The one main action, once there is a script: top right on larger screens, a bar within
+          thumb reach on phones. */}
+      {!empty && (
+        <div className="start-bar">
+          <button
+            type="button"
+            className="btn primary large"
+            onClick={resumeParagraph === null ? onPresent : onResume}
+            disabled={!canPresent}
+          >
+            <Play size={18} aria-hidden fill="currentColor" />{' '}
+            {resumeParagraph === null
+              ? 'Start presenting'
+              : `Resume from paragraph ${resumeParagraph}`}
+          </button>
+          {resumeParagraph !== null && (
+            <button type="button" className="btn ghost restart-btn" onClick={onPresent}>
+              Start over
+            </button>
+          )}
+          {!canPresent && !lengthError && (
+            <p className="muted small center start-hint">Add a script to start.</p>
+          )}
+        </div>
+      )}
 
       <main className="doc">
         {showHomeTip && (
@@ -283,112 +304,112 @@ export function SetupView({ text, onTextChange, onPresent, theme, onThemeChange 
             </button>
           </div>
         )}
-        <div className="doc-toolbar">
-          <div className="card-actions" hidden={empty}>
-            {canReadClipboard && (
-              <button type="button" className="btn ghost" onClick={() => void pasteFromClipboard()}>
-                <ClipboardPaste size={15} aria-hidden /> Paste
-              </button>
-            )}
-            <button
-              type="button"
-              className="btn ghost"
-              onClick={openFilePicker}
-              disabled={importing}
-            >
-              {importing ? (
-                <Loader2 size={15} className="spin" aria-hidden />
-              ) : (
-                <Upload size={15} aria-hidden />
-              )}
-              {importing ? 'Reading…' : 'Upload'}
-            </button>
-            <button
-              type="button"
-              className="btn ghost"
-              aria-label="Load sample"
-              onClick={() => onTextChange(SAMPLE_SCRIPT)}
-            >
-              <Sparkles size={15} aria-hidden />
-              <span className="label-long">Load sample</span>
-              <span className="label-short">Sample</span>
-            </button>
-            <button
-              type="button"
-              className="btn ghost"
-              onClick={() => {
-                setCleared(text);
-                onTextChange('');
-              }}
-              disabled={!text}
-              aria-label="Clear"
-              title="Clear script"
-            >
-              <Trash2 size={15} aria-hidden />
-            </button>
-          </div>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept={ACCEPTED_FILE_TYPES}
-            onChange={handleFile}
-            hidden
-            data-testid="file-input"
-          />
-          <button
-            type="button"
-            className="voice-chip"
-            data-status={needsCode ? 'code' : serverStatus}
-            onClick={() => setVoiceOpen(!showVoice)}
-            aria-expanded={showVoice}
-            aria-controls={`${textareaId}-voice`}
-          >
-            {voice.icon} {chipLabel}
-            <ChevronDown size={14} aria-hidden className="chip-caret" />
-          </button>
-        </div>
-
-        {showVoice && (
-          <section
-            id={`${textareaId}-voice`}
-            className="voice-details"
-            aria-label="Voice following"
-          >
-            <p>
-              {voice.detail}
-              {devHint && <span className="dev-hint"> Developer: {devHint}</span>}
-            </p>
-            {serverStatus === 'ready' && choice && (
-              <p className="muted small">
-                Speech service: {choice.label} ({choice.vendor}). Change it in Settings while
-                presenting.
-              </p>
-            )}
-            {codeRequired && (
-              <label className="field">
-                <span className="small">Access code</span>
-                <input
-                  className="text-input"
-                  type="password"
-                  autoComplete="off"
-                  autoCapitalize="off"
-                  spellCheck={false}
-                  value={accessCode}
-                  onChange={(e) => {
-                    setAccessCode(e.target.value);
-                    saveAccessCode(e.target.value.trim());
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept={ACCEPTED_FILE_TYPES}
+          onChange={handleFile}
+          hidden
+          data-testid="file-input"
+        />
+        {!empty && (
+          <>
+            <div className="doc-toolbar">
+              <div className="card-actions">
+                {canReadClipboard && (
+                  <button
+                    type="button"
+                    className="btn ghost"
+                    onClick={() => void pasteFromClipboard()}
+                  >
+                    <ClipboardPaste size={15} aria-hidden /> Paste
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="btn ghost"
+                  onClick={openFilePicker}
+                  disabled={importing}
+                >
+                  {importing ? (
+                    <Loader2 size={15} className="spin" aria-hidden />
+                  ) : (
+                    <Upload size={15} aria-hidden />
+                  )}
+                  {importing ? 'Reading…' : 'Upload'}
+                </button>
+                <button
+                  type="button"
+                  className="btn ghost"
+                  onClick={() => {
+                    setCleared(text);
+                    onTextChange('');
                   }}
-                  placeholder="Needed for voice following"
-                />
-              </label>
+                  aria-label="Clear"
+                  title="Clear script"
+                >
+                  <Trash2 size={15} aria-hidden />
+                </button>
+              </div>
+              <button
+                type="button"
+                className="voice-chip"
+                data-status={needsCode ? 'code' : serverStatus}
+                onClick={() => setVoiceOpen(!showVoice)}
+                aria-expanded={showVoice}
+                aria-controls={`${textareaId}-voice`}
+              >
+                {voice.icon}
+                <span>
+                  {chipLabel} {chipChoice && <span className="chip-choice">· {chipChoice}</span>}
+                </span>
+                <ChevronDown size={14} aria-hidden className="chip-caret" />
+              </button>
+            </div>
+
+            {showVoice && (
+              <section
+                id={`${textareaId}-voice`}
+                className="voice-details"
+                aria-label="Voice following"
+              >
+                <p>
+                  {voice.detail}
+                  {devHint && <span className="dev-hint"> Developer: {devHint}</span>}
+                </p>
+                {serverStatus === 'ready' && choice && (
+                  <p className="muted small">
+                    Speech service: {choice.label} ({choice.vendor}). Change it in Settings while
+                    presenting.
+                  </p>
+                )}
+                {codeRequired && (
+                  <label className="field">
+                    <span className="small">Access code</span>
+                    <input
+                      className="text-input"
+                      type="password"
+                      autoComplete="off"
+                      autoCapitalize="off"
+                      spellCheck={false}
+                      value={accessCode}
+                      onChange={(e) => {
+                        setAccessCode(e.target.value);
+                        saveAccessCode(e.target.value.trim());
+                      }}
+                      placeholder="Needed for voice following"
+                    />
+                  </label>
+                )}
+                <p className="muted small">
+                  Your script stays in this browser. Only while the microphone is on, your voice is
+                  sent through this app’s server to{' '}
+                  {provider ? describeProvider(provider).vendor : 'Deepgram'} to turn it into text.
+                  Nothing is recorded or stored.
+                </p>
+              </section>
             )}
-            <p className="muted small">
-              Your script stays in this browser. Only while the microphone is on, your voice is sent
-              through this app’s server to{' '}
-              {provider ? describeProvider(provider).vendor : 'Deepgram'} to turn it into text.
-              Nothing is recorded or stored.
-            </p>
-          </section>
+          </>
         )}
 
         {cleared !== null && (
@@ -430,14 +451,18 @@ export function SetupView({ text, onTextChange, onPresent, theme, onThemeChange 
           />
           {empty && !dragging && (
             <div className="empty-state" id={`${textareaId}-empty`}>
-              <p className="empty-title">Paste your talk here</p>
+              <p className="empty-title">Add your talk</p>
               <p className="muted small">
-                Tap Paste, or upload a .txt or .docx file. Leave a blank line between paragraphs.
+                Paste it, or tap here and type. Leave a blank line between paragraphs.
               </p>
               <div className="empty-actions">
                 {canReadClipboard && (
-                  <button type="button" className="btn" onClick={() => void pasteFromClipboard()}>
-                    <ClipboardPaste size={15} aria-hidden /> Paste
+                  <button
+                    type="button"
+                    className="btn primary large"
+                    onClick={() => void pasteFromClipboard()}
+                  >
+                    <ClipboardPaste size={18} aria-hidden /> Paste
                   </button>
                 )}
                 <button type="button" className="btn" onClick={openFilePicker} disabled={importing}>
@@ -453,10 +478,13 @@ export function SetupView({ text, onTextChange, onPresent, theme, onThemeChange 
                 </button>
               </div>
               <ol className="how-steps">
-                <li>Add your script</li>
+                <li>Paste or upload your script</li>
                 <li>Tap Start presenting</li>
                 <li>Tap the mic and speak. The script follows your voice.</li>
               </ol>
+              <p className="muted small doc-private">
+                <Lock size={13} aria-hidden /> Your script stays in this browser
+              </p>
             </div>
           )}
           {dragging && (
@@ -466,31 +494,33 @@ export function SetupView({ text, onTextChange, onPresent, theme, onThemeChange 
           )}
         </div>
 
-        <div className="doc-meta">
-          <dl className="stats" aria-label="Script statistics">
-            <div>
-              <dd>{preview.paragraphs.length}</dd>
-              <dt>{preview.paragraphs.length === 1 ? 'paragraph' : 'paragraphs'}</dt>
-            </div>
-            {points > 0 && (
+        {!empty && (
+          <div className="doc-meta">
+            <dl className="stats" aria-label="Script statistics">
               <div>
-                <dd>{points}</dd>
-                <dt>{points === 1 ? 'point' : 'points'}</dt>
+                <dd>{preview.paragraphs.length}</dd>
+                <dt>{preview.paragraphs.length === 1 ? 'paragraph' : 'paragraphs'}</dt>
               </div>
-            )}
-            <div>
-              <dd>{words.toLocaleString()}</dd>
-              <dt>words</dt>
-            </div>
-            <div>
-              <dd>{words ? (minutes < 1 ? '< 1 min' : `~${Math.round(minutes)} min`) : '–'}</dd>
-              <dt>speaking</dt>
-            </div>
-          </dl>
-          <span className="muted small doc-private">
-            <Lock size={13} aria-hidden /> Stays in this browser
-          </span>
-        </div>
+              {points > 0 && (
+                <div>
+                  <dd>{points}</dd>
+                  <dt>{points === 1 ? 'point' : 'points'}</dt>
+                </div>
+              )}
+              <div>
+                <dd>{words.toLocaleString()}</dd>
+                <dt>words</dt>
+              </div>
+              <div>
+                <dd>{words ? (minutes < 1 ? '< 1 min' : `~${Math.round(minutes)} min`) : '–'}</dd>
+                <dt>speaking</dt>
+              </div>
+            </dl>
+            <span className="muted small doc-private">
+              <Lock size={13} aria-hidden /> Stays in this browser
+            </span>
+          </div>
+        )}
         {points > 0 && (
           <p className="muted small outline-tip">
             Short bullet points are followed point by point, so you can talk around them in your own

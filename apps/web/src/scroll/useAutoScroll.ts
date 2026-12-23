@@ -44,7 +44,8 @@ export function useAutoScroll(
   const animatorRef = useRef<ScrollAnimator | null>(null);
   const reducedMotion = usePrefersReducedMotion();
 
-  useEffect(() => {
+  // A layout effect, so it is ready for the ones below that scroll to the focus on opening.
+  useLayoutEffect(() => {
     const el = containerRef.current;
     if (!el) return;
     const animator = new ScrollAnimator(el);
