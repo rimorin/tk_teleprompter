@@ -139,12 +139,14 @@ function MicHint({ voiceReady, onDismiss }: { voiceReady: boolean; onDismiss: ()
       <span>
         {voiceReady ? (
           <>
-            <strong>Tap the mic and start speaking.</strong> The script follows your voice.
+            <strong>Tap the mic and start speaking.</strong> The script follows your voice. To jump,
+            pause and tap a word.
           </>
         ) : (
-          <strong>Voice following is off here.</strong>
-        )}{' '}
-        Tap any word to jump there.
+          <>
+            <strong>Voice following is off here.</strong> Tap any word to jump there.
+          </>
+        )}
       </span>
       <button type="button" className="icon-btn small" onClick={onDismiss} aria-label="Got it">
         <X size={16} aria-hidden />
@@ -639,8 +641,8 @@ export function PresenterView({
 
       {settingsOpen && (
         <Sheet label="Settings" onClose={() => setSettingsOpen(false)}>
-          <VoicePanel micOn={micOn} />
           <DisplayPanel settings={settings} onChange={update_} />
+          <VoicePanel micOn={micOn} />
           <section className="panel-body">
             <h3 className="panel-title">Practice without a microphone</h3>
             <p className="muted small">

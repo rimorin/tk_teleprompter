@@ -326,6 +326,18 @@ h3 {
   width: 32px;
   height: 32px;
 }
+/* Controls drawn smaller than a fingertip: the area that takes the tap is still 44px. */
+:is(.icon-btn.small, .voice-chip) {
+  position: relative;
+}
+:is(.icon-btn.small, .voice-chip)::after {
+  content: '';
+  position: absolute;
+  inset: -7px;
+}
+.voice-chip::after {
+  inset: -5px 0;
+}
 @media (hover: hover) {
   .btn:hover:not(:disabled) {
     border-color: var(--border-strong);
@@ -584,6 +596,7 @@ input[type='range']::-moz-range-thumb {
   gap: 0.5rem;
 }
 .about-btn {
+  min-width: var(--tap);
   padding: 0 0.7rem;
 }
 /* Narrow phones: the icon alone, so the app name keeps its room. */
@@ -858,8 +871,14 @@ input[type='range']::-moz-range-thumb {
   /* Room at the bottom for the fixed start bar on phones (taller while it shows a hint). */
   padding: calc(var(--safe-top) + 12px) var(--gutter) calc(94px + var(--safe-bottom));
 }
+.setup:not(:has(.start-bar)) {
+  padding-bottom: calc(8px + var(--safe-bottom));
+}
 .setup:has(.start-hint) {
   padding-bottom: calc(122px + var(--safe-bottom));
+}
+.setup:has(.restart-btn) {
+  padding-bottom: calc(146px + var(--safe-bottom));
 }
 /* About: the problem and the solution, side by side on wider screens. */
 .about {
@@ -1488,10 +1507,8 @@ input[type='range']::-moz-range-thumb {
   flex-wrap: wrap;
   margin-right: -0.4rem;
 }
-.card-actions[hidden] {
-  display: none;
-}
 .card-actions .btn {
+  min-width: var(--tap);
   padding: 0 0.6rem;
 }
 
@@ -1559,18 +1576,20 @@ input[type='range']::-moz-range-thumb {
   border-style: dashed;
 }
 /* First visit: the empty editor explains what to do. Taps pass through to the textarea. */
-.dropzone[data-empty] textarea {
-  min-height: 22rem;
+.dropzone[data-empty] {
+  display: grid; /* both share one cell, so the box is always tall enough for the guide */
+}
+.dropzone[data-empty] > * {
+  grid-area: 1 / 1;
 }
 .empty-state {
-  position: absolute;
-  inset: 0;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 1rem;
+  padding: 1.25rem;
   text-align: center;
   pointer-events: none;
 }
@@ -1578,19 +1597,27 @@ input[type='range']::-moz-range-thumb {
   margin: 0;
 }
 .empty-title {
-  font-size: 1.2rem;
+  font-size: 1.5rem;
   font-weight: 650;
+  letter-spacing: -0.01em;
 }
+/* The usual way in first and full width, the others side by side below it. */
 .empty-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-  margin: 0.3rem 0 0.7rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem 0.5rem;
+  width: min(100%, 400px);
+  margin: 1rem 0 1.5rem;
 }
 .empty-actions .btn {
-  padding: 0 0.8rem;
+  padding: 0 0.5rem;
   pointer-events: auto;
+}
+.empty-actions .btn.large {
+  grid-column: 1 / -1;
+}
+.empty-state .doc-private {
+  margin-top: 1.5rem;
 }
 .how-steps {
   display: grid;
@@ -1680,26 +1707,21 @@ input[type='range']::-moz-range-thumb {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 0.5rem;
+  gap: 0.5rem;
   min-height: var(--tap);
 }
-/* The file actions stay on one row where they fit; the voice chip moves below them. */
 .doc-toolbar .card-actions {
   margin: 0 0 0 -0.6rem;
 }
-@media (max-width: 359px) {
-  .doc-toolbar .card-actions .btn {
-    padding: 0 0.42rem;
+/* On phones the file actions and the voice chip share one row, so both say less. */
+@media (max-width: 599px) {
+  .chip-choice,
+  .doc-meta .doc-private {
+    display: none;
   }
 }
-.label-long {
-  display: none;
-}
-@media (min-width: 420px) {
-  .label-long {
-    display: inline;
-  }
-  .label-short {
+@media (max-width: 399px) {
+  .doc-toolbar .btn:not([aria-label]) svg {
     display: none;
   }
 }
@@ -1833,6 +1855,7 @@ input[type='range']::-moz-range-thumb {
   box-shadow:
     inset 0 1px 0 var(--edge),
     0 -8px 24px rgba(0, 0, 0, 0.25);
+  animation: sheet-up 0.28s var(--ease);
 }
 .start-bar p {
   margin: 0;
@@ -1858,20 +1881,25 @@ input[type='range']::-moz-range-thumb {
     align-items: center;
     padding: 1.5rem 1.5rem 1.25rem;
   }
-  .setup:has(.start-hint) {
+  .setup:has(.start-hint, .restart-btn) {
     padding-bottom: 1.25rem;
+  }
+  .setup:not(:has(.start-bar)) .app-header {
+    grid-column: 1 / -1;
   }
   .app-header {
     margin-bottom: 0;
   }
   .start-bar {
     position: static;
-    display: block;
+    display: flex;
+    flex-direction: row-reverse;
     padding: 0;
     border: 0;
     border-radius: 0;
     background: none;
     box-shadow: none;
+    animation: none;
   }
   .start-bar .btn.large {
     width: auto;

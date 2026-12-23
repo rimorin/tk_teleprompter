@@ -162,17 +162,18 @@ The script follows you. To jump somewhere yourself, pause and tap any word.
 
 ### Made for talks that don't go to plan
 
-| When you…                         | The app…                                                             |
-| --------------------------------- | -------------------------------------------------------------------- |
-| **Pause** to breathe or think     | waits. Nothing moves while you are silent.                           |
-| **Go off script** to tell a story | keeps your place, then picks up when you come back to the script.    |
-| **Speak from bullet points**      | follows you point by point, so your own words are fine.              |
-| **Say it differently** or stumble | copes with misheard words, "um" and "so", and small wording changes. |
-| **Skip** a sentence or two        | catches up by itself after about 5 words (about 2 seconds).          |
-| **Skip** a whole section          | offers a **Jump to …** button, and jumps by itself when sure.        |
-| **Repeat** a line for effect      | never jumps backward by itself.                                      |
-| **Lose the network**              | reconnects by itself and carries on. The buttons always still work.  |
-| **Lose the mic**                  | stops where you are and tells you.                                   |
+| When you…                                             | The app…                                                             |
+| ----------------------------------------------------- | -------------------------------------------------------------------- |
+| **Pause** to breathe or think                         | waits. Nothing moves while you are silent.                           |
+| **Go off script** to tell a story                     | keeps your place, then picks up when you come back to the script.    |
+| **Reload the page** (or the phone does, after a call) | offers **Resume** at the word where you stopped.                     |
+| **Speak from bullet points**                          | follows you point by point, so your own words are fine.              |
+| **Say it differently** or stumble                     | copes with misheard words, "um" and "so", and small wording changes. |
+| **Skip** a sentence or two                            | catches up by itself after about 5 words (about 2 seconds).          |
+| **Skip** a whole section                              | offers a **Jump to …** button, and jumps by itself when sure.        |
+| **Repeat** a line for effect                          | never jumps backward by itself.                                      |
+| **Lose the network**                                  | reconnects by itself and carries on. The buttons always still work.  |
+| **Lose the mic**                                      | stops where you are and tells you.                                   |
 
 > [!NOTE]
 > A phrase that appears more than once in your script, like "at the end of the day", never makes

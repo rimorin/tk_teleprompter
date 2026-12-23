@@ -40,6 +40,38 @@ describe('App (manual mode)', () => {
     expect(tokenClass('Delta')).not.toContain('spoken');
   });
 
+  it('resumes where the speaker was after the page reloads, or starts again', async () => {
+    const user = userEvent.setup();
+    window.localStorage.setItem(
+      'teleprompter.script.v1',
+      JSON.stringify('Alpha beta gamma.\n\nDelta epsilon.\n\nZeta eta.'),
+    );
+    const first = render(<App />);
+    await user.click(screen.getByRole('button', { name: /start presenting/i }));
+    await user.click(screen.getByText('epsilon.'));
+    first.unmount();
+
+    const second = render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Resume from paragraph 2' }));
+    expect(tokenClass('epsilon.')).toContain('next');
+    second.unmount();
+
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Start over' }));
+    expect(tokenClass('Alpha')).toContain('next');
+  });
+
+  it('forgets the place once the script is edited', async () => {
+    const user = userEvent.setup();
+    window.localStorage.setItem('teleprompter.script.v1', JSON.stringify('Alpha beta gamma.'));
+    window.localStorage.setItem('teleprompter.place.v1', JSON.stringify({ tokenId: 0, tokens: 3 }));
+    render(<App />);
+    expect(screen.getByRole('button', { name: 'Resume from paragraph 1' })).toBeInTheDocument();
+    await user.type(screen.getByRole('textbox'), ' Delta.');
+    expect(screen.getByRole('button', { name: 'Start presenting' })).toBeInTheDocument();
+    expect(window.localStorage.getItem('teleprompter.place.v1')).toBe('null');
+  });
+
   it('detects an outline, then highlights and steps through it point by point', async () => {
     const user = userEvent.setup();
     render(<App />);
@@ -73,13 +105,13 @@ describe('App (manual mode)', () => {
     expect(marker).toHaveAttribute('data-bullet');
   });
 
-  it('guides a first visit: explains the steps, and says why presenting is not ready', async () => {
+  it('guides a first visit: explains the steps, and offers to present once there is a script', async () => {
     const user = userEvent.setup();
     render(<App />);
-    expect(screen.getByText('Paste your talk here')).toBeInTheDocument();
+    expect(screen.getByText('Add your talk')).toBeInTheDocument();
     expect(screen.getByText(/tap the mic and speak/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /start presenting/i })).toBeDisabled();
-    expect(screen.getByText('Add a script to start.')).toBeInTheDocument();
+    // Nothing to present yet, so no button for it.
+    expect(screen.queryByRole('button', { name: /start presenting/i })).not.toBeInTheDocument();
     // About lives behind a header button, not on the page.
     expect(screen.queryByRole('region', { name: 'Why this app' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'About' }));
@@ -99,9 +131,8 @@ describe('App (manual mode)', () => {
     expect(screen.queryByRole('dialog', { name: 'About this app' })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /try the sample/i }));
-    expect(screen.queryByText('Paste your talk here')).not.toBeInTheDocument();
+    expect(screen.queryByText('Add your talk')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /start presenting/i })).toBeEnabled();
-    expect(screen.queryByText('Add a script to start.')).not.toBeInTheDocument();
   });
 
   it('pastes from the clipboard: fills an empty script, then adds a new paragraph', async () => {
@@ -157,6 +188,7 @@ describe('App (manual mode)', () => {
 
     unmount();
     render(<App />);
+    await user.click(screen.getByRole('button', { name: /try the sample/i }));
     await user.click(screen.getByRole('button', { name: /start presenting/i }));
     await act(async () => {}); // let the health check settle
     expect(screen.queryByText(/tap any word to jump there/i)).not.toBeInTheDocument();

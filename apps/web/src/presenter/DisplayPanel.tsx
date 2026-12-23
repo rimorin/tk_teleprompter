@@ -12,6 +12,13 @@ export function DisplayPanel({ settings, onChange }: Props) {
   return (
     <div className="panel-body">
       <h3 className="panel-title">Display</h3>
+      <Slider
+        label="Text size"
+        value={settings.fontSizePx}
+        {...L.fontSizePx}
+        format={(v) => `${v}px`}
+        onChange={(fontSizePx) => onChange({ fontSizePx })}
+      />
       <div className="field">
         <span aria-hidden>Theme</span>
         <ThemePicker value={settings.theme} onChange={(theme) => onChange({ theme })} />
@@ -28,13 +35,6 @@ export function DisplayPanel({ settings, onChange }: Props) {
           ]}
         />
       </div>
-      <Slider
-        label="Text size"
-        value={settings.fontSizePx}
-        {...L.fontSizePx}
-        format={(v) => `${v}px`}
-        onChange={(fontSizePx) => onChange({ fontSizePx })}
-      />
       <Slider
         label="Line spacing"
         value={settings.lineHeight}

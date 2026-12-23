@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { initialTrackingState, parseScript, type TrackingState } from '@teleprompter/shared';
+import {
+  initialTrackingState,
+  parseScript,
+  reposition,
+  type ParsedScript,
+  type TrackingState,
+} from '@teleprompter/shared';
 import { PresenterView } from './presenter/PresenterView';
 import { SetupView } from './setup/SetupView';
 import { loadSettings, saveSettings, type PresenterSettings } from './settings';
@@ -7,16 +13,30 @@ import { loadJson, saveJson } from './storage';
 import { useResolvedTheme } from './theme';
 
 const SCRIPT_KEY = 'teleprompter.script.v1';
+const PLACE_KEY = 'teleprompter.place.v1';
+
+/** The last confirmed word, and the script's length: a place in another script is not used. */
+type SavedPlace = { tokenId: number; tokens: number };
+
+/** Phones reload pages they put aside (a call, another app), so the place outlives the page. */
+function loadPlace(script: ParsedScript): TrackingState {
+  const place = loadJson<SavedPlace | null>(PLACE_KEY);
+  const state = initialTrackingState();
+  return place?.tokens === script.tokens.length ? reposition(state, place.tokenId + 1) : state;
+}
 
 export function App() {
   const [view, setView] = useState<'setup' | 'presenter'>('setup');
   const [text, setText] = useState(() => loadJson<string>(SCRIPT_KEY) ?? '');
   const [settings, setSettings] = useState<PresenterSettings>(loadSettings);
-  const [tracking, setTracking] = useState<TrackingState>(initialTrackingState);
-  /** Script source the tracking state's token ids refer to. */
-  const [trackedSource, setTrackedSource] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const script = useMemo(() => parseScript(text), [text]);
+  const [tracking, setTracking] = useState(() => loadPlace(script));
+  /** Script source the tracking state's token ids refer to. */
+  const [trackedSource, setTrackedSource] = useState(script.source);
+  const [notice, setNotice] = useState<string | null>(null);
+  const place = trackedSource === script.source ? tracking.confirmedTokenId : null;
+  /** The word to resume from, unless nothing has been read yet or all of it has. */
+  const resumeToken = place === null ? undefined : script.tokens[place + 1];
   // Auto stays dark while presenting: a bright screen on a dark stage lights up the speaker's face.
   const theme = useResolvedTheme(
     view === 'presenter' && settings.theme === 'system' ? 'graphite' : settings.theme,
@@ -26,6 +46,12 @@ export function App() {
     const timer = setTimeout(() => saveJson(SCRIPT_KEY, text), 400);
     return () => clearTimeout(timer);
   }, [text]);
+
+  useEffect(() => {
+    const saved: SavedPlace | null =
+      place === null ? null : { tokenId: place, tokens: script.tokens.length };
+    saveJson(PLACE_KEY, saved);
+  }, [place, script]);
 
   useEffect(() => saveSettings(settings), [settings]);
 
@@ -37,14 +63,12 @@ export function App() {
   }, [theme]);
 
   function present() {
-    if (trackedSource !== script.source) {
-      // Token ids changed with the script; never silently shift the old position onto new text.
-      if (trackedSource !== null && tracking.confirmedTokenId !== null) {
-        setNotice('The script was edited, so the position was reset to the start.');
-      }
-      setTracking(initialTrackingState());
-      setTrackedSource(script.source);
+    // Token ids changed with the script; never silently shift the old position onto new text.
+    if (trackedSource !== script.source && tracking.confirmedTokenId !== null) {
+      setNotice('The script was edited, so the position was reset to the start.');
     }
+    setTracking(initialTrackingState());
+    setTrackedSource(script.source);
     setView('presenter');
   }
 
@@ -72,6 +96,8 @@ export function App() {
         text={text}
         onTextChange={setText}
         onPresent={present}
+        resumeParagraph={resumeToken ? resumeToken.paragraphId + 1 : null}
+        onResume={() => setView('presenter')}
         theme={settings.theme}
         onThemeChange={(theme) => setSettings((s) => ({ ...s, theme }))}
       />
