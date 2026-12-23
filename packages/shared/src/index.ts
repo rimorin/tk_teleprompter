@@ -4,6 +4,7 @@ export * from './types';
 export * from './tokenizer';
 export * from './matcher/context';
 export * from './matcher/tracker';
+export * from './matcher/meaning';
 export * from './sim/simulator';
 export * from './sim/scenarios';
 export * from './outline';
