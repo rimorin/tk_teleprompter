@@ -17,7 +17,7 @@ function subscribeReducedMotion(onChange: () => void) {
   return () => mql.removeEventListener('change', onChange);
 }
 
-function prefersReducedMotion(): boolean {
+export function prefersReducedMotion(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia(REDUCED_MOTION).matches;
 }
 

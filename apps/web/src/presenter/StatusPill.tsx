@@ -42,7 +42,7 @@ export function StatusPill({
   return (
     <span
       className="status"
-      data-status={connecting || reconnecting ? 'connecting' : status}
+      data-status={reconnecting ? 'reconnecting' : connecting ? 'connecting' : status}
       role="status"
       aria-live="polite"
     >

@@ -45,8 +45,8 @@
   color-scheme: light;
   --edge: rgba(255, 255, 255, 0.9);
   --live: #d93636;
-  --ok: #1c9a67;
-  --warn: #b7791f;
+  --ok: #0d7048;
+  --warn: #8a5300;
   --error: #b3261e;
 }
 
@@ -537,6 +537,7 @@ input[type='range']::-moz-range-thumb {
   animation: fade-in 0.2s;
 }
 .sheet {
+  --sheet-out: translateY(100%);
   width: 100%;
   /* Leaves the reading line (upper part of the screen) visible while adjusting settings. */
   max-height: 62dvh;
@@ -552,6 +553,9 @@ input[type='range']::-moz-range-thumb {
   padding-bottom: var(--safe-bottom);
   animation: sheet-up 0.28s var(--ease);
   outline: none;
+}
+.sheet-grip {
+  touch-action: none; /* a swipe down closes the panel instead of scrolling */
 }
 .sheet-handle {
   width: 40px;
@@ -614,6 +618,7 @@ input[type='range']::-moz-range-thumb {
     background: rgba(0, 0, 0, 0.15);
   }
   .sheet {
+    --sheet-out: translateY(8px);
     width: 400px;
     max-height: min(72dvh, 680px);
     border: 1px solid var(--border);
@@ -2169,11 +2174,17 @@ input[type='range']::-moz-range-thumb {
   color: var(--accent);
   background: var(--accent-soft);
 }
+/* Voice is not moving the script, though the speaker didn't ask for that. */
+.status[data-status='uncertain'],
+.status[data-status='reconnecting'] {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 14%, transparent);
+}
 .status[data-status='disconnected'] {
   color: var(--error);
   background: color-mix(in srgb, var(--error) 14%, transparent);
 }
-.status[data-status='connecting'] .status-dot {
+.status:is([data-status='connecting'], [data-status='reconnecting']) .status-dot {
   animation: pulse 0.8s infinite alternate;
 }
 @keyframes pulse {
