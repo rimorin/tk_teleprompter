@@ -17,11 +17,18 @@ type DeepgramOptions = {
   url: string;
   model: string;
   keepAliveMs?: number;
+  pingMs?: number;
   connectTimeoutMs?: number;
 };
 
 /** Deepgram recommends KeepAlive every 3–5 s when no audio is being sent; it closes after ~10 s. */
 const DEFAULT_KEEPALIVE_MS = 4_000;
+/**
+ * WebSocket ping interval. A frozen link gives no error for minutes, so after three intervals
+ * without a reply or any other message it is treated as lost and the client reconnects. Deepgram
+ * recommends 1 s and 3 s; replies took 0.36 s at most (measured from Singapore).
+ */
+const DEFAULT_PING_MS = 1_000;
 /**
  * Silence (ms) before Deepgram finalizes a segment. Deepgram's minimum: finals then land at every
  * short pause, so the confirmed cursor keeps up about a second sooner than at 300 ms (measured),
@@ -157,7 +164,9 @@ class DeepgramStream implements AsrStream {
   private pending: Buffer[] = [];
   private pendingBytes = 0;
   private lastAudioAt = Date.now();
+  private lastHeardAt = 0;
   private keepAlive: NodeJS.Timeout | null = null;
+  private pingTimer: NodeJS.Timeout | null = null;
   private finishTimer: NodeJS.Timeout | null = null;
   private connectTimer: NodeJS.Timeout | null = null;
   private closedIntentionally = false;
@@ -188,6 +197,15 @@ class DeepgramStream implements AsrStream {
       for (const chunk of this.pending) this.ws.send(chunk);
       this.pending = [];
       this.pendingBytes = 0;
+      const pingMs = this.opts.pingMs ?? DEFAULT_PING_MS;
+      this.lastHeardAt = Date.now();
+      this.pingTimer = setInterval(() => {
+        if (Date.now() - this.lastHeardAt >= pingMs * 3) {
+          this.fail('asr_unavailable', { reason: 'no reply to pings', requestId: this.requestId });
+        } else {
+          this.ws.ping();
+        }
+      }, pingMs);
       if (api.keepAlive) {
         const interval = this.opts.keepAliveMs ?? DEFAULT_KEEPALIVE_MS;
         this.keepAlive = setInterval(
@@ -200,7 +218,10 @@ class DeepgramStream implements AsrStream {
       cb.onOpen();
     });
 
+    this.ws.on('pong', () => (this.lastHeardAt = Date.now()));
+
     this.ws.on('message', (data, isBinary) => {
+      this.lastHeardAt = Date.now();
       if (isBinary) return;
       let json: unknown;
       try {
@@ -307,6 +328,7 @@ class DeepgramStream implements AsrStream {
     if (this.done) return;
     this.done = true;
     if (this.keepAlive) clearInterval(this.keepAlive);
+    if (this.pingTimer) clearInterval(this.pingTimer);
     if (this.finishTimer) clearTimeout(this.finishTimer);
     if (this.connectTimer) clearTimeout(this.connectTimer);
     this.pending = [];

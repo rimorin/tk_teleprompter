@@ -1,4 +1,4 @@
-import type { AddressInfo } from 'node:net';
+import type { AddressInfo, Socket } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
 import { WebSocketServer } from 'ws';
 import type { ProviderErrorDetail, ProviderTranscript } from './AsrProvider';
@@ -77,6 +77,34 @@ describe('DeepgramProvider', () => {
     expect(error).toBe('asr_unavailable');
     expect(Date.now() - started).toBeLessThan(1000);
     blackhole.close();
+  });
+
+  it('drops a link that freezes, so the client can reconnect, but not a quiet one', async () => {
+    wss = new WebSocketServer({ port: 0, host: '127.0.0.1' });
+    await new Promise((r) => wss!.once('listening', r));
+    const sockets: Socket[] = [];
+    wss.on('connection', (_ws, req) => sockets.push(req.socket));
+    const errors: Array<{ code: string; detail?: ProviderErrorDetail }> = [];
+    new DeepgramProvider({
+      apiKey: 'k',
+      url: `ws://127.0.0.1:${(wss.address() as AddressInfo).port}/v1/listen`,
+      model: 'nova-3',
+      pingMs: 100,
+    }).connect(PCM, {
+      onOpen: () => {},
+      onTranscript: () => {},
+      onError: (code, detail) => errors.push({ code, detail }),
+      onClose: () => {},
+    });
+    // Says nothing, but answers pings.
+    await new Promise((r) => setTimeout(r, 800));
+    expect(errors).toEqual([]);
+    sockets[0]!.pause();
+    await new Promise((r) => setTimeout(r, 800));
+    expect(errors).toEqual([
+      { code: 'asr_unavailable', detail: { reason: 'no reply to pings', requestId: undefined } },
+    ]);
+    sockets[0]!.destroy();
   });
 
   it('builds the listen URL with the configured model and audio format', () => {
