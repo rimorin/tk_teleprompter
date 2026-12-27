@@ -1276,12 +1276,6 @@ input[type='range']::-moz-range-thumb {
 .swatch[data-kind='line'] {
   background: linear-gradient(90deg, var(--accent) 0 3px, var(--accent-soft) 3px);
 }
-.swatch[data-kind='point'] {
-  background: color-mix(in srgb, var(--accent) 16%, transparent);
-  box-shadow:
-    inset 3px 0 0 var(--accent),
-    inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
-}
 
 /* Fixed-speed scroll versus following your voice (About). */
 .pace {
@@ -1987,11 +1981,6 @@ input[type='range']::-moz-range-thumb {
   align-items: center;
   gap: 0.3rem;
 }
-.outline-tip {
-  margin: 0.4rem 0 0;
-  padding: 0 0.15rem;
-  text-wrap: pretty;
-}
 .credit {
   margin: 0;
   padding: 0 0.15rem;
@@ -2682,30 +2671,6 @@ input[type='range']::-moz-range-thumb {
 }
 .focus-marker[hidden] {
   display: none;
-}
-/* On an outline bullet the marker is a band behind the whole point, with an accent edge. */
-.focus-marker[data-bullet] {
-  margin: -0.18em -0.4em;
-  padding: 0.18em 0.4em;
-  border-radius: 0.4em;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--accent) 18%, transparent),
-    color-mix(in srgb, var(--accent) 8%, transparent)
-  );
-  box-shadow:
-    inset 0.2em 0 0 var(--accent),
-    inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent),
-    0 0 1.4em color-mix(in srgb, var(--accent) 14%, transparent);
-}
-.focus-marker[data-bullet]::after {
-  display: none;
-}
-/* Heard so far, not yet final: the speaker seems to have moved on to this point. */
-.focus-marker[data-bullet][data-tentative] {
-  background: color-mix(in srgb, var(--accent) 7%, transparent);
-  box-shadow: inset 0.2em 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
-  outline: 0.06em dashed color-mix(in srgb, var(--accent) 45%, transparent);
 }
 /* The words a "Jump to …" suggestion quotes, so the speaker sees where it goes. */
 .tok.jump-target {

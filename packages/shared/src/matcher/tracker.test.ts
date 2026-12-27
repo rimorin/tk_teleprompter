@@ -856,3 +856,26 @@ describe('tracker: manual reposition', () => {
     expect(s.confirmedTokenId).toBe(endOf('at the end of the day'));
   });
 });
+
+describe('tracker: short numbered lines between sentences', () => {
+  const lines = [
+    'Ask yourself two questions about any custom.',
+    '1) Does it show love for God and for people?',
+    'Jesus said that his followers would be known by their love.',
+    '2) Does it free people from fear or deepen superstition?',
+    'The Bible is very clear.',
+    'The dead know nothing at all.',
+  ];
+  const numbered = parseScript(lines.join('\n'));
+  const numberedCtx = createMatchContext(numbered);
+
+  it('follows them line by line, like any other sentence', () => {
+    let s = startTracking(initialTrackingState());
+    lines.forEach((line, i) => {
+      s = update(numberedCtx, s, ev('final', line, 500_000 + i, 'numbered'));
+      const lastWord = line.split(' ').pop()!;
+      expect(numbered.tokens[s.confirmedTokenId!]!.displayText, line).toBe(lastWord);
+    });
+    expect(s.confirmedTokenId).toBe(numbered.tokens.length - 1);
+  });
+});

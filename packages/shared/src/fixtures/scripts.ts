@@ -20,8 +20,8 @@ There are risks. Templates can feel generic, and some teams want a blank canvas.
 To wrap up: listen to the people who leave, fix the first ten minutes, and measure everything. Thank you very much, and I am happy to take questions.`;
 
 /**
- * A full script written as list lines (dashes, numbers, sub-items). It must keep being tracked
- * word by word: a long list line is a script sentence, not an outline bullet.
+ * A full script written as list lines (dashes, numbers, sub-items). It is tracked word by word like
+ * any other script.
  */
 export const LIST_SCRIPT = `Three things changed how our customers get started this year.
 

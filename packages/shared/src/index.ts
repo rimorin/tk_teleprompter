@@ -7,6 +7,5 @@ export * from './matcher/tracker';
 export * from './matcher/meaning';
 export * from './sim/simulator';
 export * from './sim/scenarios';
-export * from './outline';
 export * from './stableWords';
 export { DEFAULT_MATCHER_CONFIG, type MatcherConfig } from './matcher/config';

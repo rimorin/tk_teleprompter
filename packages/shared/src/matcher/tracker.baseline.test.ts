@@ -1,7 +1,7 @@
 /**
  * Baseline for full-script tracking. Records how the parser splits the fixture scripts and every
- * change in tracking state while the simulator reads them, so changes elsewhere (such as outline
- * tracking) can be checked not to alter full-script behaviour. An intended change to full-script
+ * change in tracking state while the simulator reads them, so changes elsewhere can be checked not
+ * to alter full-script behaviour. An intended change to full-script
  * tracking updates the snapshot with `vitest run -u`; review that diff like code.
  */
 import { describe, expect, it } from 'vitest';

@@ -21,7 +21,6 @@ it('places the marker on the word, measured through its paragraph', () => {
       tentativeTokenId={null}
       nextTokenId={next}
       jump={null}
-      bullets={[]}
     />,
   );
   expect(container.querySelector<HTMLElement>('.focus-marker')!.style.transform).toBe(

@@ -11,8 +11,6 @@ import {
   Hand,
   Keyboard,
   Lightbulb,
-  List,
-  ListChecks,
   Lock,
   MessageCircle,
   Mic,
@@ -41,7 +39,7 @@ const FLOW: Array<{ icon: ReactNode; title: string; text: string }> = [
   {
     icon: <Mic size={20} aria-hidden />,
     title: 'You speak',
-    text: 'Read your script aloud, or talk around your points.',
+    text: 'Read your script aloud.',
   },
   {
     icon: <AudioLines size={20} aria-hidden />,
@@ -51,7 +49,7 @@ const FLOW: Array<{ icon: ReactNode; title: string; text: string }> = [
   {
     icon: <Compass size={20} aria-hidden />,
     title: 'Your place is found',
-    text: 'Your words are matched to your script, or to your points.',
+    text: 'Your words are matched to your script.',
   },
   {
     icon: <ScrollText size={20} aria-hidden />,
@@ -66,11 +64,6 @@ const OFF_SCRIPT: Array<{ icon: ReactNode; when: string; then: string }> = [
     icon: <Sparkles size={16} aria-hidden />,
     when: 'You tell a story',
     then: 'It keeps your place and picks up when you come back.',
-  },
-  {
-    icon: <List size={16} aria-hidden />,
-    when: 'You speak from bullet points',
-    then: 'It follows you point by point, so your own words are fine.',
   },
   {
     icon: <MessageCircle size={16} aria-hidden />,
@@ -287,11 +280,6 @@ const TIPS: Array<{ icon: ReactNode; title: string; text: string }> = [
     text: 'They hide while it follows you. Tap the screen to bring them back. To stop, hold the stop button.',
   },
   {
-    icon: <ListChecks size={16} aria-hidden />,
-    title: 'Speaking from points?',
-    text: 'Start each one with - or 1. Points with names, numbers or specific terms are the easiest to follow.',
-  },
-  {
     icon: <Keyboard size={16} aria-hidden />,
     title: 'On a laptop?',
     text: 'Press ? for keyboard shortcuts. Presenter clickers work too.',
@@ -362,8 +350,8 @@ export function About() {
       <h3 className="about-heading">Who it’s for</h3>
       <div className="card for-whom">
         <p className="muted small">
-          Most coaches suggest speaking from a few points, and it follows those too: talk around
-          them in your own words. A word-for-word script still makes sense when:
+          Most coaches suggest speaking from a few points. A word-for-word script still makes sense
+          when:
         </p>
         <ul>
           {FOR_WHOM.map((line) => (
@@ -425,14 +413,6 @@ export function About() {
               <span className="swatch" data-kind="line" /> Reading line
             </dt>
             <dd>Your line always settles here, between the marks at each edge.</dd>
-          </div>
-          <div>
-            <dt>
-              <span className="swatch" data-kind="point" /> Band
-            </dt>
-            <dd>
-              The point you are on, when you speak from bullet points. Dashed while it checks.
-            </dd>
           </div>
           <div>
             <dt>

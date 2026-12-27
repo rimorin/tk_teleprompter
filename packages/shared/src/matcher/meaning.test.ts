@@ -57,17 +57,6 @@ describe('sentences', () => {
       '“Really,” she said to me.',
     ]);
   });
-
-  it('leaves outlines out and covers every other token once', () => {
-    const mixed = parseScript(
-      'We start with the plan today.\n\n- Budget\n- Hiring\n\nThen we finish.',
-    );
-    const c = createMatchContext(mixed);
-    expect(c.sentences.map((s) => s.text)).toEqual([
-      'We start with the plan today.',
-      'Then we finish.',
-    ]);
-  });
 });
 
 describe('meaning: when to ask', () => {
@@ -139,19 +128,6 @@ describe('meaning: following', () => {
       say(lost, 'hello', 'another session'),
     ];
     for (const state of later) expect(applyMeaning(ctx, state, query, meant(1))).toBe(state);
-  });
-
-  it('never moves past an outline', () => {
-    const c = createMatchContext(
-      parseScript(
-        'We start with the plan today. It fits on one page.\n\n- Budget\n- Hiring\n\nThen we take your questions. After that we have lunch. The bus leaves at four.',
-      ),
-    );
-    expect(c.sentences).toHaveLength(5);
-    const states = follow(start, [...REWORDED, ...REWORDED, ...REWORDED], 2, c);
-    expect(states.every((s) => (s.confirmedTokenId ?? -1) < c.outlines[0]!.startTokenId)).toBe(
-      true,
-    );
   });
 });
 

@@ -1,17 +1,7 @@
-import { findOutlineBullets } from '../outline';
 import { findSentences, type Sentence } from '../sentences';
 import type { ParsedScript } from '../types';
 import { DEFAULT_MATCHER_CONFIG, type MatcherConfig } from './config';
-import { createOutlineContext, type OutlineContext } from './outline';
 import { soundKey } from './sound';
-
-/** Consecutive outline bullets (no prose between them), tracked by bullet, not word by word. */
-export type OutlineRun = {
-  /** First token of the first bullet's line and last token of the last bullet. */
-  startTokenId: number;
-  lastTokenId: number;
-  outline: OutlineContext;
-};
 
 /**
  * Precomputed, script-specific data for matching. Only "matchable" tokens (those with a
@@ -40,8 +30,7 @@ export type MatchContext = {
   keyCount: number;
   /** Spoken word -> its sound, and substitution cost per distinct key id (-1 = not computed yet). */
   wordCosts: Map<string, { sound: string; costs: Float32Array }>;
-  outlines: OutlineRun[];
-  /** The prose between outlines, sentence by sentence. */
+  /** The script, sentence by sentence. */
   sentences: Sentence[];
 };
 
@@ -87,7 +76,6 @@ export function createMatchContext(
     return ids.get(id)!;
   });
 
-  const outlines = outlineRuns(script, config);
   return {
     config,
     keyIds,
@@ -103,23 +91,8 @@ export function createMatchContext(
     idf,
     fillers: new Set(config.fillerWords.map(wordKey)),
     fuzzyCache: new Map(),
-    outlines,
-    sentences: findSentences(script, outlines),
+    sentences: findSentences(script),
   };
-}
-
-function outlineRuns(script: ParsedScript, config: MatcherConfig): OutlineRun[] {
-  const groups: Array<ReturnType<typeof findOutlineBullets>> = [];
-  for (const b of findOutlineBullets(script, config.outline.maxBulletWords)) {
-    const group = groups[groups.length - 1];
-    if (group && b.startTokenId === group[group.length - 1]!.lastTokenId + 1) group.push(b);
-    else groups.push([b]);
-  }
-  return groups.map((bullets) => ({
-    startTokenId: bullets[0]!.startTokenId,
-    lastTokenId: bullets[bullets.length - 1]!.lastTokenId,
-    outline: createOutlineContext(script, bullets, config),
-  }));
 }
 
 /** Matchable position of the anchor token (last spoken), or -1 before the start. */

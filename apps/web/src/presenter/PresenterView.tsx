@@ -48,13 +48,7 @@ import { useLiveSession } from '../live/useLiveSession';
 import { useMeaning, type MeaningStatus } from '../meaning/useMeaning';
 import { useAutoScroll } from '../scroll/useAutoScroll';
 import { playSimulation, type SimPlayer } from '../sim/simPlayer';
-import {
-  currentSection,
-  focusTokenId,
-  jumpSnippetStart,
-  sections,
-  sectionStepTarget,
-} from './cursor';
+import { currentParagraphId, focusTokenId, jumpSnippetStart, paragraphStepTarget } from './cursor';
 import { DiagnosticsPanel } from './DiagnosticsPanel';
 import { DisplayPanel } from './DisplayPanel';
 import { VoicePanel } from './VoicePanel';
@@ -232,8 +226,6 @@ export function PresenterView({
   const fullscreen = useFullscreen(rootRef);
   const ctx = useMemo(() => createMatchContext(script), [script]);
   const meaning = useMeaning(ctx, settings.followMeaning, tracking, setTracking);
-  const bullets = useMemo(() => ctx.outlines.flatMap((r) => r.outline.bullets), [ctx]);
-  const secs = useMemo(() => sections(script, bullets), [script, bullets]);
   const [source, setSource] = useState<Source>('none');
   const [scenario, setScenario] = useState<SimScenario>('clean');
   /** Each simulation run gets a new seed so repeated runs differ, while staying reproducible. */
@@ -362,7 +354,7 @@ export function PresenterView({
     const { min, max } = SETTINGS_LIMITS.fontSizePx;
     update_({ fontSizePx: Math.min(max, Math.max(min, settings.fontSizePx + delta)) });
   };
-  const step = (delta: 1 | -1) => goTo(sectionStepTarget(script, secs, tracking, delta));
+  const step = (delta: 1 | -1) => goTo(paragraphStepTarget(script, tracking, delta));
 
   // Latest-value ref so the global key listener never goes stale.
   const keyHandlerRef = useRef<(e: KeyboardEvent) => void>(() => {});
@@ -399,13 +391,7 @@ export function PresenterView({
     return () => window.removeEventListener('keydown', listener);
   }, []);
 
-  const sectionIndex = currentSection(script, secs, tracking) ?? 0;
-  // Where Previous and Next go: a paragraph, or a point of an outline.
-  const unit = (i: number) => (secs[i]?.bullet ? 'point' : 'paragraph');
-  const prevUnit = unit(
-    (focus ?? 0) > (secs[sectionIndex]?.firstTokenId ?? 0) ? sectionIndex : sectionIndex - 1,
-  );
-  const nextUnit = unit(sectionIndex + 1);
+  const paragraphIndex = currentParagraphId(script, tracking) ?? 0;
   const progress = script.tokens.length
     ? ((tracking.confirmedTokenId ?? -1) + 1) / script.tokens.length
     : 0;
@@ -506,9 +492,9 @@ export function PresenterView({
           <SessionTimer running={timerRunning} stopped={!active} elapsedRef={talkTimeRef} />
           <span
             className="para-count"
-            aria-label={`${bullets.length ? 'Section' : 'Paragraph'} ${sectionIndex + 1} of ${secs.length}`}
+            aria-label={`Paragraph ${paragraphIndex + 1} of ${script.paragraphs.length}`}
           >
-            {sectionIndex + 1}/{secs.length}
+            {paragraphIndex + 1}/{script.paragraphs.length}
           </span>
         </div>
         <div className="progress" aria-hidden="true">
@@ -525,7 +511,6 @@ export function PresenterView({
               confirmedTokenId={tracking.confirmedTokenId}
               tentativeTokenId={tracking.tentativeTokenId}
               nextTokenId={finished ? null : focus}
-              bullets={bullets}
               jump={jumpTarget === null ? null : [jumpSnippetStart(script, jumpTarget), jumpTarget]}
               onReposition={tapToJump ? goTo : undefined}
             />
@@ -555,8 +540,8 @@ export function PresenterView({
           type="button"
           className="dock-btn"
           onClick={() => step(-1)}
-          aria-label={`Previous ${prevUnit}`}
-          title={`Previous ${prevUnit} (↑)`}
+          aria-label="Previous paragraph"
+          title="Previous paragraph (↑)"
         >
           <ChevronUp size={22} aria-hidden />
           <span className="dock-label" aria-hidden>
@@ -623,8 +608,8 @@ export function PresenterView({
           type="button"
           className="dock-btn"
           onClick={() => step(1)}
-          aria-label={`Next ${nextUnit}`}
-          title={`Next ${nextUnit} (↓)`}
+          aria-label="Next paragraph"
+          title="Next paragraph (↓)"
         >
           <ChevronDown size={22} aria-hidden />
           <span className="dock-label" aria-hidden>

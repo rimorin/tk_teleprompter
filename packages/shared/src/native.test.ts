@@ -49,10 +49,7 @@ describe('native session', () => {
     expect(read(session.stop()).status).toBe('idle');
   });
 
-  it('counts words and outline points', () => {
-    expect(JSON.parse(scriptStats('Hello there, world.\n\n- one\n- two'))).toEqual({
-      words: 5,
-      points: 2,
-    });
+  it('counts words', () => {
+    expect(JSON.parse(scriptStats('Hello there, world.\n\n- one\n- two'))).toEqual({ words: 5 });
   });
 });

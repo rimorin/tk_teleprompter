@@ -27,7 +27,7 @@ export type MeaningBelief = {
   belief: number[];
 };
 
-/** Index of the prose sentence the reading focus is in, or -1 (in an outline, or at the end). */
+/** Index of the sentence the reading focus is in, or -1 (at the end). */
 function currentSentence(ctx: MatchContext, state: TrackingState): number {
   const focus = (state.confirmedTokenId ?? -1) + 1;
   return ctx.sentences.findIndex((s) => focus >= s.firstTokenId && focus <= s.lastTokenId);
@@ -69,14 +69,8 @@ export function applyMeaning(
   ) {
     return state;
   }
-  const { sentences, outlines } = ctx;
   const reach = cfg.reachSentences + Math.floor((query.heardTo - query.since) / cfg.wordsPerReach);
-  // Never past an outline: the speaker follows that bullet by bullet.
-  const outlineStart =
-    outlines.find((r) => r.startTokenId > sentences[from]!.lastTokenId)?.startTokenId ?? Infinity;
-  const near = scores
-    .slice(from, from + reach + 1)
-    .filter((_, i) => sentences[from + i]!.firstTokenId < outlineStart);
+  const near = scores.slice(from, from + reach + 1);
 
   const before = state.meaning?.since === query.since ? state.meaning : null;
   // Every word heard counts, however the provider groups words and however slow the model is.
@@ -107,7 +101,7 @@ export function applyMeaning(
     const sentencesAhead = i - 1;
     if (reached < 1 - (1 - cfg.commitProbability) / sentencesAhead ** 2) continue;
     if (near[i - 1]! < cfg.asideScore) break;
-    const confirmedTokenId = sentences[from + i - 1]!.firstTokenId - 1;
+    const confirmedTokenId = ctx.sentences[from + i - 1]!.firstTokenId - 1;
     return {
       ...state,
       confirmedTokenId,

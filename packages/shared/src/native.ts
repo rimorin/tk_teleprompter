@@ -4,7 +4,6 @@
  * the bridge: one call per engine update, one snapshot back.
  */
 import { createMatchContext } from './matcher/context';
-import { DEFAULT_MATCHER_CONFIG } from './matcher/config';
 import {
   initialTrackingState,
   markDisconnected,
@@ -15,7 +14,6 @@ import {
   update,
   type MatchDecision,
 } from './matcher/tracker';
-import { findOutlineBullets } from './outline';
 import { scenarioOptions, type SimScenario } from './sim/scenarios';
 import { simulateReading } from './sim/simulator';
 import { createStableWordsNormalizer, type UtteranceHypothesis } from './stableWords';
@@ -34,12 +32,11 @@ export type Snapshot = {
   interim: string;
 };
 
-/** Word and outline-point counts for the script editor. */
+/** Word count for the script editor. */
 export function scriptStats(source: string): string {
   const script = parseScript(source);
   return JSON.stringify({
     words: script.tokens.filter((t) => t.normalized).length,
-    points: findOutlineBullets(script, DEFAULT_MATCHER_CONFIG.outline.maxBulletWords).length,
   });
 }
 
@@ -70,7 +67,6 @@ export function createSession(source: string) {
 
   return {
     script: JSON.stringify(script),
-    bullets: JSON.stringify(ctx.outlines.flatMap((r) => r.outline.bullets)),
     snapshot,
     /** A new engine stream: its own transcript, and a fresh stable-words rule. */
     beginStream(stableAfterWords: number): string {

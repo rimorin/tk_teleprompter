@@ -14,7 +14,6 @@ import { initialTrackingState, startTracking, update } from '../src/matcher/trac
 import { simulateReading } from '../src/sim/simulator';
 import { baselineScenarios } from '../src/fixtures/scenarios';
 import { LIST_SCRIPT, TALK_SCRIPT } from '../src/fixtures/scripts';
-import { ONBOARDING_OUTLINE, ONBOARDING_TALK } from '../src/fixtures/outlines';
 import type { TranscriptEvent } from '../src/types';
 
 /** Accents, curly quotes, a dash, emoji and digits: token offsets count UTF-16 code units. */
@@ -53,21 +52,7 @@ for (const [label, source] of [
     fixtures.push(fixture(`${label}: ${scenario}`, source, events));
   }
 }
-fixtures.push(
-  fixture(
-    'outline: onboarding talk',
-    ONBOARDING_OUTLINE,
-    ONBOARDING_TALK.map(([, text], i) => ({
-      sessionId: 'outline',
-      segmentId: `g${i}`,
-      segmentOrder: i,
-      kind: 'final',
-      text,
-      sequence: i,
-    })),
-  ),
-  fixture('unicode: parse only', UNICODE_SCRIPT, []),
-);
+fixtures.push(fixture('unicode: parse only', UNICODE_SCRIPT, []));
 
 await rm(OUT, { recursive: true, force: true });
 await build({
