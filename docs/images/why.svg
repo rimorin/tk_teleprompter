@@ -17,6 +17,13 @@
     .goodpill { fill: #2f62d8; opacity: .12; }
     .goodtext { font: 600 13px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #2f62d8; }
     .dot-good { fill: #2f62d8; }
+    .hunt { animation: hunt 9s cubic-bezier(.2,.7,.2,1) infinite; }
+    .ask { transform-box: fill-box; transform-origin: center; animation: ask 9s ease-in-out infinite; }
+    .roll { animation: roll 9s cubic-bezier(.2,.7,.2,1) infinite; }
+    @keyframes hunt { 0%, 8% { transform: none; } 18%, 28% { transform: translateY(-54px); } 40%, 50% { transform: translateY(-108px); } 62%, 74% { transform: translateY(-36px); } 88%, 100% { transform: none; } }
+    @keyframes ask { 0%, 20%, 34%, 56%, 70%, 100% { transform: none; } 27%, 63% { transform: scale(1.08); } }
+    @keyframes roll { 0%, 17% { transform: none; } 25%, 42% { transform: translateY(-22px); } 50%, 67% { transform: translateY(-44px); } 75%, 92% { transform: translateY(-66px); } 100% { transform: translateY(-88px); } }
+    @media (prefers-reduced-motion: reduce) { .hunt, .ask, .roll { animation: none; } }
     @media (prefers-color-scheme: dark) {
       .card { fill: #16181d; stroke: #2a2d34; }
       .screen { fill: #0e0f12; stroke: #2a2d34; }
@@ -39,6 +46,24 @@
       <stop offset="1" stop-color="#fff" stop-opacity="0" />
     </linearGradient>
     <mask id="fadeout"><rect x="0" y="0" width="860" height="300" fill="url(#fade)" /></mask>
+    <clipPath id="notes"><rect x="25" y="63" width="370" height="148" rx="11" /></clipPath>
+    <clipPath id="above"><rect x="465" y="63" width="370" height="60" /></clipPath>
+    <clipPath id="band"><rect x="465" y="123" width="370" height="26" /></clipPath>
+    <clipPath id="below"><rect x="465" y="149" width="370" height="62" /></clipPath>
+    <g id="rows">
+      <rect x="484" y="87" width="250" height="10" rx="5" />
+      <rect x="484" y="109" width="190" height="10" rx="5" />
+      <rect x="484" y="131" width="316" height="10" rx="5" />
+      <rect x="484" y="153" width="280" height="10" rx="5" />
+      <rect x="484" y="175" width="250" height="10" rx="5" />
+      <rect x="484" y="197" width="190" height="10" rx="5" />
+      <rect x="484" y="219" width="316" height="10" rx="5" />
+      <rect x="484" y="241" width="280" height="10" rx="5" />
+      <rect x="484" y="263" width="250" height="10" rx="5" />
+      <rect x="484" y="285" width="190" height="10" rx="5" />
+      <rect x="484" y="307" width="316" height="10" rx="5" />
+      <rect x="484" y="329" width="280" height="10" rx="5" />
+    </g>
   </defs>
 
   <!-- Before: notes -->
@@ -46,17 +71,28 @@
   <circle class="bad" cx="30" cy="34" r="6" />
   <text class="h" x="46" y="40">Notes on your phone</text>
   <rect class="screen" x="24" y="62" width="372" height="150" rx="12" />
-  <g mask="url(#fadeout)">
-    <rect class="bar" x="44" y="80" width="320" height="8" rx="4" />
-    <rect class="bar" x="44" y="98" width="296" height="8" rx="4" />
-    <rect class="bar" x="44" y="116" width="330" height="8" rx="4" />
-    <rect class="bar" x="44" y="134" width="240" height="8" rx="4" />
-    <rect class="bar" x="44" y="152" width="310" height="8" rx="4" />
-    <rect class="bar" x="44" y="170" width="288" height="8" rx="4" />
-    <rect class="bar" x="44" y="188" width="326" height="8" rx="4" />
+  <g mask="url(#fadeout)" clip-path="url(#notes)">
+    <g class="hunt">
+      <rect class="bar" x="44" y="80" width="320" height="8" rx="4" />
+      <rect class="bar" x="44" y="98" width="296" height="8" rx="4" />
+      <rect class="bar" x="44" y="116" width="330" height="8" rx="4" />
+      <rect class="bar" x="44" y="134" width="240" height="8" rx="4" />
+      <rect class="bar" x="44" y="152" width="310" height="8" rx="4" />
+      <rect class="bar" x="44" y="170" width="288" height="8" rx="4" />
+      <rect class="bar" x="44" y="188" width="326" height="8" rx="4" />
+      <rect class="bar" x="44" y="206" width="270" height="8" rx="4" />
+      <rect class="bar" x="44" y="224" width="318" height="8" rx="4" />
+      <rect class="bar" x="44" y="242" width="300" height="8" rx="4" />
+      <rect class="bar" x="44" y="260" width="334" height="8" rx="4" />
+      <rect class="bar" x="44" y="278" width="250" height="8" rx="4" />
+      <rect class="bar" x="44" y="296" width="306" height="8" rx="4" />
+      <rect class="bar" x="44" y="314" width="322" height="8" rx="4" />
+    </g>
   </g>
-  <rect class="badpill" x="148" y="124" width="124" height="28" rx="14" />
-  <text class="badtext" x="210" y="143" text-anchor="middle">Where was I?</text>
+  <g class="ask">
+    <rect class="badpill" x="148" y="124" width="124" height="28" rx="14" />
+    <text class="badtext" x="210" y="143" text-anchor="middle">Where was I?</text>
+  </g>
   <text class="p" x="24" y="246">You scroll by hand, and look for your place</text>
   <text class="p" x="24" y="268">again every time you look up.</text>
 
@@ -65,14 +101,12 @@
   <circle class="dot-good" cx="470" cy="34" r="6" />
   <text class="h" x="486" y="40">Teleprompter</text>
   <rect class="screen" x="464" y="62" width="372" height="150" rx="12" />
-  <rect class="spoken" x="484" y="84" width="210" height="8" rx="4" />
-  <rect class="spoken" x="484" y="102" width="170" height="8" rx="4" />
-  <rect class="band" x="465" y="122" width="370" height="26" />
-  <path class="mark" d="M465 128 l8 7 l-8 7 z" />
-  <path class="mark" d="M835 128 l-8 7 l8 7 z" />
-  <rect class="line" x="484" y="130" width="316" height="10" rx="5" />
-  <rect class="bar" x="484" y="162" width="290" height="8" rx="4" />
-  <rect class="bar" x="484" y="180" width="200" height="8" rx="4" />
+  <rect class="band" x="465" y="123" width="370" height="26" />
+  <path class="mark" d="M465 129 l8 7 l-8 7 z" />
+  <path class="mark" d="M835 129 l-8 7 l8 7 z" />
+  <g clip-path="url(#above)"><use href="#rows" class="spoken roll" /></g>
+  <g clip-path="url(#band)"><use href="#rows" class="line roll" /></g>
+  <g clip-path="url(#below)"><use href="#rows" class="bar roll" /></g>
   <rect class="goodpill" x="702" y="76" width="118" height="26" rx="13" />
   <text class="goodtext" x="761" y="94" text-anchor="middle">Following you</text>
   <text class="p" x="464" y="246">It listens and keeps your line at eye level.</text>

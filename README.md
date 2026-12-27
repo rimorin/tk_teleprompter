@@ -212,22 +212,21 @@ The script follows you. To jump somewhere yourself, pause and tap any word.
 - Works in portrait and landscape.
 - Add it to your home screen like an app.
 - Light on mobile data: it sends compressed audio, about 16 kbit/s on current Safari and Chrome,
-  and keeps up even on a weak signal. On strong Wi-Fi, choose **Best quality** in Settings to send
-  uncompressed audio (about 2 MB a minute) for fewer wrong words.
-- Two speech models: **Fastest** (Deepgram Flux) confirms each word without waiting for you to
-  pause and is the default; **Standard** (Deepgram Nova-3) confirms words at each short pause.
-  Choose in Settings.
-- **Follow my own words** (beta, English only, off by default): keeps your place when you say a line
-  differently from how it's written. Turn it on in Settings; it downloads about 28 MB and runs on
-  your device.
+  and keeps up even on a weak signal.
 
 </td>
 <td width="50%" valign="top">
 
-**Practise any time**
+**Tune it, or practise first**
 
-- A built-in practice mode acts like a speaker (clean, noisy, or with skips and stories). No
-  microphone or API key needed.
+- Two speech models. **Fastest** (Deepgram Flux, the default) confirms each word without waiting
+  for a pause. **Standard** (Deepgram Nova-3) confirms words at each short pause.
+- **Best quality** sends uncompressed audio (about 2 MB a minute) for fewer wrong words. Use it on
+  strong Wi-Fi.
+- **Follow my own words** (beta, English only, off by default) keeps your place when you say a
+  line differently from how it's written. It downloads about 28 MB and runs on your device.
+- A practice mode acts like a speaker (clean, noisy, or with skips and stories). No microphone or
+  API key needed.
 - Manual mode works fully offline.
 
 </td>
@@ -244,19 +243,9 @@ The script follows you. To jump somewhere yourself, pause and tap any word.
 
 ## Privacy
 
-```mermaid
-flowchart LR
-    subgraph device["Your device"]
-        direction TB
-        mic["Microphone"]
-        script["Your script<br/>stays here"] --> place["Finds your place"]
-    end
-    relay["App server<br/>stores nothing"]
-    dg["Speech service<br/>Deepgram"]
-
-    mic -- "audio, only while<br/>the mic is on" --> relay --> dg
-    dg -- "words heard" --> relay -- "words heard" --> place
-```
+<p align="center">
+  <img src="docs/images/privacy.svg" width="860" alt="Three boxes in a row. Your device holds your script, which stays there, and finds your place. Your voice goes to the app server, which stores nothing, and on to the speech service. Only the words heard come back." />
+</p>
 
 - **Your script never leaves your browser.** It is saved on your device only. `.docx` files are
   read on your device too. "Follow my own words" compares meaning on your device as well.
