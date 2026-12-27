@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { createSession, type Snapshot } from '../native';
-import type { ParsedScript } from '../types';
+import { createStableWordsNormalizer } from '../stableWords';
+import { parseScript } from '../tokenizer';
+import { createMatchContext } from './context';
+import { initialTrackingState, startTracking, update } from './tracker';
 
 /**
  * How people say what a script writes, and what recognizers print for it: each sentence sits
- * between two plain ones and is fed word by word through the native session, as the phone does.
+ * between two plain ones and is fed word by word through the stable-words rule.
  */
 const BEFORE =
   'Good morning everyone and thank you for coming out today to hear about our plans for the coming season.';
@@ -155,41 +157,41 @@ describe('tracker: how speakers say the script', () => {
   it.each(CASES.flatMap(([label, written, said]) => said.map((s) => [label, written, s])))(
     '%s: "%s" said as "%s"',
     (_, written, said) => {
-      const session = createSession([BEFORE, written, AFTER].join('\n\n'));
-      const tokens = (JSON.parse(session.script) as ParsedScript).tokens;
+      const script = parseScript([BEFORE, written, AFTER].join('\n\n'));
+      const ctx = createMatchContext(script);
+      const { tokens } = script;
       const last = tokens[tokens.length - 1]!.paragraphId;
       const sentenceEnd = tokens.findIndex((t) => t.paragraphId === last) - 1;
-      session.start();
-      session.beginStream(2);
-      let snapshot!: Snapshot;
+      const normalize = createStableWordsNormalizer(2);
+      let state = startTracking(initialTrackingState());
+      let sequence = 0;
       let freeze = 0;
       let longestFreeze = 0;
       [BEFORE, said, AFTER].forEach((spoken, utterance) => {
         const words = spoken.split(' ');
         for (let k = 1; k <= words.length; k++) {
-          const before = snapshot?.confirmed;
-          snapshot = JSON.parse(
-            session.hear(
-              JSON.stringify({
-                utterance,
-                ended: k === words.length,
-                words: words.slice(0, k).map((text) => ({ text })),
-              }),
-            ),
-          ) as Snapshot;
+          const before = state.confirmedTokenId;
+          const segments = normalize({
+            utterance,
+            ended: k === words.length,
+            words: words.slice(0, k).map((text) => ({ text })),
+          });
+          for (const segment of segments) {
+            state = update(ctx, state, { ...segment, sessionId: 's', sequence: sequence++ });
+          }
           if (utterance !== 1) continue;
-          expect(snapshot.confirmed ?? -1, 'ran into the next paragraph').toBeLessThanOrEqual(
+          expect(state.confirmedTokenId ?? -1, 'ran into the next paragraph').toBeLessThanOrEqual(
             sentenceEnd,
           );
-          freeze = snapshot.confirmed === before ? freeze + 1 : 0;
+          freeze = state.confirmedTokenId === before ? freeze + 1 : 0;
           longestFreeze = Math.max(longestFreeze, freeze);
         }
-        if (utterance === 1) expect(snapshot.confirmed, 'marked by the end').toBe(sentenceEnd);
+        if (utterance === 1) expect(state.confirmedTokenId, 'marked by the end').toBe(sentenceEnd);
       });
       // Skipping unspoken stage directions takes five words of evidence, plus the one the engine
       // holds back: the longest wait the speaker should see.
       expect(longestFreeze).toBeLessThanOrEqual(6);
-      expect(snapshot.confirmed).toBe(tokens.length - 1);
+      expect(state.confirmedTokenId).toBe(tokens.length - 1);
     },
   );
 });
