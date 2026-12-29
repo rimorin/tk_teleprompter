@@ -11,9 +11,9 @@ stays at eye level, and the words you have already said fade out.
 
 <br />
 
-<img src="docs/images/presenter-desktop.png" alt="The presenter view following a speaker: spoken text is dimmed, the phrase being heard is tinted violet (the Cosmic Night theme), and the next word is boxed and underlined on the reading line." width="860" />
+<img src="docs/images/presenter-desktop.png" alt="The presenter view following a speaker in the Cosmic Night theme. Words already said are faded, the words being heard are tinted violet, and the next word is boxed and underlined on the reading line." width="860" />
 
-<sub>The presenter view in the middle of a talk (recorded with the built-in practice mode).</sub>
+<sub>Mid-talk: <b>faded</b> words are said, <b>tinted</b> words are being heard, and the <b>boxed</b> word is next. (Recorded with the built-in practice mode.)</sub>
 
 <br />
 <br />
@@ -121,9 +121,9 @@ work with no network at all, and it copes with talks that go off plan (see below
 <tr>
 <td width="45%" align="center" valign="top">
 
-<img src="docs/images/following.gif" width="300" alt="Animation of the presenter view on a phone: as the simulated speaker talks, the spoken words fade, the words being heard turn a dimmer grey, and the boxed next word moves along the reading line." />
+<img src="docs/images/following.gif" width="300" alt="Animation of the presenter view on a phone: as the simulated speaker talks, the spoken words fade, the boxed next word glides along the reading line, and after a few seconds the buttons slide away." />
 
-<sub>Practice mode reading the sample talk, in real time.</sub>
+<sub>Practice mode reading the sample talk, in real time. The buttons step aside after 3 seconds.</sub>
 
 </td>
 <td valign="top">
@@ -138,7 +138,8 @@ Choose a text size and theme you like. Tap the microphone.
 
 ### 3 · Just talk
 
-The script follows you. To jump somewhere yourself, pause and tap any word.
+The script follows you, and the buttons slide out of the way. Tap the screen to bring them back.
+To jump somewhere yourself, pause and tap any word.
 
 </td>
 </tr>
@@ -146,27 +147,31 @@ The script follows you. To jump somewhere yourself, pause and tap any word.
 
 ### Reading the screen
 
-| You see                    | It means                                    |
-| -------------------------- | ------------------------------------------- |
-| Faded text                 | You have said this                          |
-| Tinted, dimmer text        | What the app is hearing right now           |
-| Boxed, underlined word     | Your next word                              |
-| Glowing marks at each edge | The reading line. Your line stays here      |
-| Dashed underline           | Where a **Jump to …** button would take you |
+| You see                    | It means                                     |
+| -------------------------- | -------------------------------------------- |
+| Faded text                 | You have said this                           |
+| Tinted, dimmer text        | What the app is hearing right now            |
+| Boxed, underlined word     | Your next word. It glides along as you speak |
+| Glowing marks at each edge | The reading line. Your line stays here       |
+| Dashed underline           | Where a **Jump to …** button would take you  |
+| A small glowing line below | The buttons, tucked away. Tap to show them   |
 
 ### Made for talks that don't go to plan
 
-| When you…                                             | The app…                                                             |
-| ----------------------------------------------------- | -------------------------------------------------------------------- |
-| **Pause** to breathe or think                         | waits. Nothing moves while you are silent.                           |
-| **Go off script** to tell a story                     | keeps your place, then picks up when you come back to the script.    |
-| **Reload the page** (or the phone does, after a call) | offers **Resume** at the word where you stopped.                     |
-| **Say it differently** or stumble                     | copes with misheard words, "um" and "so", and small wording changes. |
-| **Skip** a sentence or two                            | catches up by itself after about 5 words (about 2 seconds).          |
-| **Skip** a whole section                              | offers a **Jump to …** button, and jumps by itself when sure.        |
-| **Repeat** a line for effect                          | never jumps backward by itself.                                      |
-| **Lose the network**                                  | reconnects by itself and carries on. The buttons always still work.  |
-| **Lose the mic**                                      | stops where you are and tells you.                                   |
+| When you…                                             | The app…                                                                                   |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| **Pause** to breathe or think                         | waits. Nothing moves while you are silent.                                                 |
+| **Go off script** to tell a story                     | keeps your place, however long the story, then picks up when you come back to the script.  |
+| **Say it differently** or stumble                     | copes with misheard words, "um" and "so", "I'll" for "I will", and small wording changes.  |
+| **Reword whole lines**                                | can follow the meaning instead of the exact words: turn on **Follow my own words** (beta). |
+| **Skip** a sentence or two                            | catches up by itself after about 5 words (about 2 seconds).                                |
+| **Skip** a whole section                              | offers a **Jump to …** button, and jumps by itself when sure.                              |
+| **Repeat** a line for effect                          | never jumps backward by itself.                                                            |
+| **Reload the page** (or the phone does, after a call) | offers **Resume** at the word where you stopped.                                           |
+| **Lose the network**                                  | reconnects by itself and carries on, even when the link freezes without an error.          |
+| **Lose the mic**                                      | stops where you are and tells you.                                                         |
+
+Whatever happens, the Previous and Next buttons still work: they need no network and no microphone.
 
 > [!NOTE]
 > A phrase that appears more than once in your script, like "at the end of the day", never makes
@@ -185,7 +190,9 @@ The script follows you. To jump somewhere yourself, pause and tap any word.
   but stays dark while you present so the screen never lights up a dark stage.
 - Mirrored text for teleprompter glass.
 - Move the reading line. By default it sits near the top, close to your camera.
-- Smooth scrolling that ignores tiny moves and respects "reduce motion".
+- Smooth scrolling that starts gently, ignores tiny moves and respects "reduce motion".
+- The buttons slide away while it follows you, so only your script is on screen. A tap brings
+  them back.
 
 </td>
 <td width="50%" valign="top">
@@ -193,7 +200,8 @@ The script follows you. To jump somewhere yourself, pause and tap any word.
 **Hands-free, with manual control**
 
 - Follows your voice, with a clear status: _Listening_, _Waiting for script_, _Paused_.
-- A talk timer that starts when you start speaking.
+- A talk timer that starts when you start speaking. When you finish, the end of the script shows
+  how long you spoke.
 - Tap any word or paragraph to jump there: while paused, with the mic off, or while it waits for
   you. While it follows you, stray touches are ignored, and Stop needs a short hold.
 - Previous and next buttons that step by paragraph.
@@ -211,6 +219,7 @@ The script follows you. To jump somewhere yourself, pause and tap any word.
 - Keeps the screen on while you present.
 - Works in portrait and landscape.
 - Add it to your home screen like an app.
+- Easy on the battery: as words fade, only the paragraph you are reading is redrawn.
 - Light on mobile data: it sends compressed audio, about 16 kbit/s on current Safari and Chrome,
   and keeps up even on a weak signal.
 
@@ -233,11 +242,18 @@ The script follows you. To jump somewhere yourself, pause and tap any word.
 </tr>
 </table>
 
+### A talk, from start to finish
+
 <table>
 <tr>
-<td align="center"><img src="docs/images/setup-phone.png" width="240" alt="Setup screen on a phone with the script editor and a Start presenting button." /><br /><sub>Add your script</sub></td>
-<td align="center"><img src="docs/images/presenter-phone.png" width="240" alt="Presenter view on a phone following along, with a large stop button in the bottom dock." /><br /><sub>Present hands-free</sub></td>
-<td align="center"><img src="docs/images/settings-phone.png" width="240" alt="Settings sheet on a phone with the text size slider above the theme picker." /><br /><sub>Set the text size and look</sub></td>
+<td align="center" width="33%"><img src="docs/images/start-phone.png" width="240" alt="First screen on a phone: 'Add your talk', with Paste, Upload a file and Try the sample buttons, a small demo of a line being followed, and three steps." /><br /><b>1 · Add your talk</b><br /><sub>Paste it, upload a file, or try the sample</sub></td>
+<td align="center" width="33%"><img src="docs/images/setup-phone.png" width="240" alt="Setup screen on a phone with the sample script in the editor, a green 'Voice ready' label, the word count and speaking time, and a Start presenting button." /><br /><b>2 · Check it over</b><br /><sub>See the length, and that voice following is ready</sub></td>
+<td align="center" width="33%"><img src="docs/images/settings-phone.png" width="240" alt="Settings sheet on a phone with the text size slider above the theme picker." /><br /><b>3 · Make it readable</b><br /><sub>Set the text size and pick a theme</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/presenter-phone.png" width="240" alt="Presenter view on a phone following along. Only the script is on screen; the buttons have slid away into a small glowing line at the bottom." /><br /><b>4 · Just talk</b><br /><sub>Only your script is on screen</sub></td>
+<td align="center"><img src="docs/images/jump-phone.png" width="240" alt="Presenter view on a phone after the speaker skipped ahead: a 'Jump to …this is complicated. But it' button with a Tap label sits above the bottom buttons." /><br /><b>5 · Skipped ahead?</b><br /><sub>One tap on <b>Jump to …</b> catches up</sub></td>
+<td align="center"><img src="docs/images/finished-phone.png" width="240" alt="End of the script on a phone: 'End of script', then 1:08 in large digits with 'talk time · 170 words'." /><br /><b>6 · Finish</b><br /><sub>See how long you spoke</sub></td>
 </tr>
 </table>
 
@@ -409,6 +425,11 @@ flowchart TD
   much sooner, after about 5 words, so a real skip is still one tap away.
 - **Repeated phrases never cause a skip.** If the words also match another place in the script,
   it waits for more.
+- **Close enough counts.** "I'll" matches "I will", words that sound alike match ("cache" and
+  "cash"), and numbers match their British reading too ("two thousand and twenty five").
+- **Follow my own words** is a second opinion, used only while word matching is stuck. A small
+  sentence model (bge-small-en-v1.5, run in a worker with onnxruntime-web) scores how close your
+  latest words are in meaning to the next sentences, and the place moves on once it is sure.
 - It is a **pure function**: `update(context, state, transcriptEvent) → state`. It has no
   network or speech service code, so it is easy to test.
 - All the limits live in one file:
@@ -435,7 +456,8 @@ compose.yaml  Run the production images with Docker Compose
 
 TypeScript (strict) · React 19 · Vite 8 · Fastify 5 · `ws` · Zod · Web Audio `AudioWorklet`,
 WebCodecs `AudioEncoder` and MediaRecorder (Opus) · Deepgram (Nova-3 and Flux)
-speech-to-text · mammoth (reads `.docx` in the browser) · Caddy · Vitest + Testing Library · pnpm workspaces.
+speech-to-text · onnxruntime-web (the optional meaning model) · mammoth (reads `.docx` in the
+browser) · Caddy · Vitest + Testing Library · pnpm workspaces.
 
 ## Development
 
