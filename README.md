@@ -158,6 +158,29 @@ To jump somewhere yourself, pause and tap any word.
 
 ### Made for talks that don't go to plan
 
+<table>
+<tr>
+<td align="center" width="50%" valign="top">
+
+<img src="docs/images/off-script.gif" width="300" alt="Animation on a phone: the speaker goes off script to tell a story. The highlight stays on the same word, the status changes from Following to Waiting for script and the buttons come back. When the speaker returns to the script, the status turns back to Following and the highlight moves on." />
+
+**You tell a story: it waits**<br />
+<sub>The status turns to <i>Waiting for script</i> and your place stays put. Back on script, it finds you.</sub>
+
+</td>
+<td align="center" width="50%" valign="top">
+
+<img src="docs/images/skip.gif" width="300" alt="Animation on a phone: the speaker skips two paragraphs. A 'Jump to …' button appears above the bottom buttons, quoting the words being heard. A few seconds later the script jumps ahead by itself to the new place." />
+
+**You skip a section: it offers a jump**<br />
+<sub>A <b>Jump to …</b> button quotes what it hears. Tap it, or keep talking and it jumps by itself.</sub>
+
+</td>
+</tr>
+</table>
+
+<p align="center"><sub>Both recorded in practice mode ("Ad-lib, pause & skip"), played at 1.5× speed.</sub></p>
+
 | When you…                                             | The app…                                                                                   |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | **Pause** to breathe or think                         | waits. Nothing moves while you are silent.                                                 |
